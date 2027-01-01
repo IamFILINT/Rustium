@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest completed tooling CI: [Run #31 — success](https://github.com/IamFILINT/Ruthenium/actions/runs/53129683006). It validated the platform matrix analyzer alongside the existing inventory, GN graph, and DEPS tools. Test-infrastructure inventory has since been added and is awaiting its first CI run.
+Latest fully successful tooling validation: [Run #31](https://github.com/IamFILINT/Ruthenium/actions/runs/53129683006). The test-infrastructure tool exposed a fixture assertion error in Runs #36–#39; the assertion was corrected after inspecting the CI log. The license/provenance tool and corrected fixture are now included in the next validation run.
 
 ## Repository bootstrap
 
@@ -12,8 +12,9 @@ Latest completed tooling CI: [Run #31 — success](https://github.com/IamFILINT/
 - [x] GN evaluated target graph exporter and generator-action extraction added
 - [x] gclient-based DEPS audit exporter added
 - [x] Cross-configuration platform matrix analyzer added
-- [x] Test-infrastructure inventory tool added
-- [x] Documentation for inventory, GN, DEPS, platform matrix, and test infrastructure added
+- [x] Test-infrastructure inventory tool added; fixture expectation corrected
+- [x] License/provenance signal inventory tool added
+- [x] Documentation for inventory, GN, DEPS, platform matrix, tests, and license/provenance added
 - [x] Hosted-runner validation workflow extended to cover all tools
 - [x] Manual self-hosted full-checkout audit workflow added
 
@@ -27,24 +28,19 @@ Latest completed tooling CI: [Run #31 — success](https://github.com/IamFILINT/
 | GN target graph | Exporter implemented, real exports pending | Requires generated GN output directories for intended configurations |
 | Generated-code provenance | Partial | GN action-like targets expose scripts, inputs, outputs, and deps; imported generator modules and full output ownership remain open |
 | Platform matrix | Analyzer implemented, fixture CI passed | Real comparison pending; no platform coverage is claimed yet |
-| Test infrastructure | Analyzer implemented, first CI run pending | Path/harness/data candidates and GN testonly targets; no tests executed |
-| License and provenance review | Not complete | Filename candidates and hashes are not legal review |
-| Native dependency dispositions | Not complete | Depends on the full recursive dependency closure |
+| Test infrastructure | Tool implemented, CI correction pending | Fixture assertion corrected; no Chromium tests executed |
+| License and provenance | Signal scanner implemented, CI pending | SPDX text, license candidates, manifest hashes; no legal review or approval |
+| Native dependency dispositions | Not complete | Depends on full recursive dependency closure and human review |
 
 ## Test infrastructure inventory
 
 `tools/test_infrastructure.py` combines filesystem path/name candidates with optional GN graph exports. It records likely test files, harness configuration files, test-data paths, and GN targets marked `testonly = true` or matching test-related labels. It writes `test_infrastructure.json` and `test_infrastructure.md`.
 
-Example:
+## License and provenance inventory
 
-```bash
-python3 tools/test_infrastructure.py \
-  --root /path/to/chromium/src \
-  --gn-export linux-x64=/audit/linux-x64 \
-  --output /audit/test-infrastructure
-```
+`tools/license_provenance.py` records candidate license/notice files, dependency manifest candidates, SHA-256 hashes, SPDX-License-Identifier text, basic copyright-notice signals, and URLs in candidate license files. It writes `license_provenance.json` and `license_provenance.md`.
 
-These are inventory candidates, not test execution results. Harness files are not parsed, test data is not mapped to consumers, and GN target presence does not prove that a test runs or passes.
+This is evidence collection only. SPDX text is not validated, license compatibility is not decided, hashes do not establish origin, and no legal conclusion is inferred. Vendored sources, generated files, CIPD packages, and transitive dependencies still require separate provenance tracing.
 
 ## Execution blocker
 

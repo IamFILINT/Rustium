@@ -1,0 +1,34 @@
+# Ruthenium Status
+
+Last updated: 2027-01-01
+
+## Repository bootstrap
+
+- [x] Repository created: `IamFILINT/Ruthenium`
+- [x] Project charter and hard constraints documented
+- [x] Initial architecture direction documented
+- [x] M0 audit plan documented
+- [x] Roadmap documented
+- [x] First-pass inventory scanner added
+- [x] Hosted-runner tooling validation workflow added
+- [x] Manual self-hosted full-checkout audit workflow added
+
+## M0 execution status
+
+| Audit area | Status | Notes |
+|---|---|---|
+| Repository and revision baseline | Partial | Prior research snapshot recorded; revision must be revalidated during full checkout |
+| Filesystem inventory | Tool ready, not run on full checkout | Requires completed gclient checkout |
+| Recursive DEPS closure | Not done | Regex candidates are not dependency resolution |
+| GN target graph | Not done | Requires GN evaluation for each platform/configuration |
+| Generated-code provenance | Not done | Current scanner only emits filename/path candidates |
+| Platform matrix | Not done | Textual markers are not build evidence |
+| Test inventory | First-pass candidates only | Test harnesses and data still need mapping |
+| License review | Not done | Filename candidates are not legal review |
+| Native dependency dispositions | Not done | Depends on full dependency closure |
+
+## Execution blocker
+
+The complete Chromium checkout is too large to assume a standard GitHub-hosted runner can handle. The full audit workflow requires a self-hosted Linux x64 runner carrying the `large-disk` label and sufficient disk, memory, CPU, and network capacity.
+
+No full Chromium source audit, source migration, or Rust browser implementation is claimed at this stage.

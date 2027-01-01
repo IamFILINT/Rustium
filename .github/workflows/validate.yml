@@ -1,6 +1,5 @@
 name: Validate Ruthenium tooling
-# Keep all source-audit utilities covered by deterministic fixture tests.
-# GN graph tests also cover action-level generator input/output extraction.
+# Deterministic fixture tests for all source-audit utilities.
 
 on:
   push:
@@ -20,10 +19,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python tooling
-        run: python -m py_compile tools/inventory.py tools/gn_graph.py tools/deps_audit.py
+        run: python -m py_compile tools/inventory.py tools/gn_graph.py tools/deps_audit.py tools/platform_matrix.py
       - name: Run inventory self-test
         run: python tools/inventory.py --self-test
       - name: Run GN graph exporter self-test
         run: python tools/gn_graph.py --self-test
       - name: Run DEPS audit self-test
         run: python tools/deps_audit.py --self-test
+      - name: Run platform matrix self-test
+        run: python tools/platform_matrix.py --self-test

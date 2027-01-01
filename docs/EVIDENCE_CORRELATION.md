@@ -23,7 +23,7 @@ Outputs `evidence_correlation.json` and `evidence_correlation.md`.
 
 ## What it correlates
 
-- Declared and actual gclient revisions by dependency and configuration.
+- Declared and actual gclient revisions by dependency and configuration, including explicit revision-mismatch records when both values are present and differ.
 - Third-party metadata, license-file, and dependency-manifest candidates whose paths overlap a checkout dependency.
 - Hook declaration locations and unresolved command context.
 - CIPD reference lines and package-path candidates.
@@ -31,4 +31,4 @@ Outputs `evidence_correlation.json` and `evidence_correlation.md`.
 
 ## Evidence discipline
 
-All correlations are explicitly marked as candidates. A path overlap is not proof of dependency applicability or consumption. The tool does not create GN-to-checkout binding edges, evaluate DEPS, expand hook commands, resolve CIPD instances, or make license decisions. A reviewer must inspect the original DEPS/BUILD.gn/CIPD/license evidence before updating a binding or disposition register.
+Revision mismatches are deterministic comparisons of the exported values; a matching revision is only reported as no mismatch observed, not as proof of provenance or integrity. All path-based correlations are explicitly marked as candidates. A path overlap is not proof of dependency applicability or consumption. The tool does not create GN-to-checkout binding edges, evaluate DEPS, expand hook commands, resolve CIPD instances, or make license decisions. A reviewer must inspect the original DEPS/BUILD.gn/CIPD/license evidence before updating a binding or disposition register.

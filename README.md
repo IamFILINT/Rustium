@@ -17,7 +17,7 @@ It is not a Rust wrapper around Chromium, a C++ port with Rust bindings, or a co
 
 ## Current status
 
-**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, cross-configuration platform comparison, test-infrastructure candidate inventory, license/provenance signal inventory, a human-reviewed native dependency disposition register validator, a unified GN/gclient dependency graph exporter, a dependency evidence coverage auditor, and a non-Git checkout input inventory for hooks, CIPD, submodules, and third-party metadata.
+**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, cross-configuration platform comparison, test-infrastructure candidate inventory, license/provenance signal inventory, a human-reviewed native dependency disposition register validator, a unified GN/gclient dependency graph exporter, a dependency evidence coverage auditor, and a non-Git checkout input inventory for hooks, CIPD, submodules, and third-party metadata, plus a candidate-only evidence correlator for revisions, licenses, manifests, hooks, CIPD, and GN path overlaps.
 
 A complete Chromium checkout has not yet been scanned, and real per-platform GN/DEPS exports have not yet been produced. The tools are fixture-tested; they are not evidence that Chromium has been fully audited. No source migration is claimed.
 
@@ -88,6 +88,12 @@ python3 tools/dependency_graph.py \\
 python3 tools/checkout_inputs.py \\
   --root /path/to/chromium/src \\
   --output /audit/checkout-inputs
+
+python3 tools/evidence_correlator.py \\
+  --checkout-inputs /audit/checkout-inputs/checkout_inputs.json \\
+  --license-provenance /audit/license-provenance/license_provenance.json \\
+  --export linux-x64=/audit/linux-x64 \\
+  --output /audit/evidence-correlation
 ```
 
 Each tool has a fixture-based self-test using `--self-test`. The dependency-disposition validator checks a human-authored decision register; it does not automatically decide whether a dependency should be retained, replaced, rewritten, or excluded. These tools produce evidence and candidate lists, not claims of complete coverage, successful builds, or legal approval.

@@ -4,7 +4,7 @@
 
 `tools/dependency_resolution.py` computes transitive GN build-graph reachability from selected GN root targets to checkout dependencies that have explicit, evidence-backed `consumes-checkout-dependency` bindings in a unified dependency graph.
 
-This is the first resolution layer after graph construction: it answers which explicitly bound checkout dependencies are reachable from a given GN target through the exported GN dependency edges, and preserves the shortest witness path.
+It answers which explicitly bound checkout dependencies are reachable from a given GN target through exported GN dependency edges and preserves a shortest witness path.
 
 ## Usage
 

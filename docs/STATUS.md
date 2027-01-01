@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest fully successful tooling validation: [Run #31](https://github.com/IamFILINT/Ruthenium/actions/runs/53129683006). Run [#46](https://github.com/IamFILINT/Ruthenium/actions/runs/53129967088) still failed because the test-infrastructure fixture contains three path/name candidates, not two; the corrected assertion is now committed and a fresh run is pending.
+Latest fully successful tooling validation: [Run #55](https://github.com/IamFILINT/Ruthenium/actions/runs/53130321714). All seven audit-tool self-tests and Python compilation passed, including the corrected test-infrastructure and SPDX fixtures.
 
 ## Repository bootstrap
 
@@ -14,6 +14,7 @@ Latest fully successful tooling validation: [Run #31](https://github.com/IamFILI
 - [x] Cross-configuration platform matrix analyzer added
 - [x] Test-infrastructure inventory tool added; fixture expectation corrected
 - [x] License/provenance signal inventory tool added
+- [x] Unified GN/gclient dependency graph exporter added
 - [x] Documentation for inventory, GN, DEPS, platform matrix, tests, license/provenance, and dependency disposition added
 - [x] Hosted-runner validation workflow extended to cover all tools
 - [x] Manual self-hosted full-checkout audit workflow added
@@ -28,9 +29,10 @@ Latest fully successful tooling validation: [Run #31](https://github.com/IamFILI
 | GN target graph | Exporter implemented, real exports pending | Requires generated GN output directories for intended configurations |
 | Generated-code provenance | Partial | GN action-like targets expose scripts, inputs, outputs, and deps; imported generator modules and full output ownership remain open |
 | Platform matrix | Analyzer implemented, fixture CI passed | Real comparison pending; no platform coverage is claimed yet |
-| Test infrastructure | Tool implemented, CI rerun pending | Run #46 exposed the fixture's actual count of three path/name candidates; assertion corrected in a follow-up commit; no Chromium tests executed |
-| License and provenance | Signal scanner implemented, CI pending | SPDX text, license candidates, manifest hashes; no legal review or approval |
+| Test infrastructure | Tool implemented, fixture CI passed | Candidate-count fixture corrected; no Chromium tests executed |
+| License and provenance | Signal scanner implemented, fixture CI passed | SPDX text, license candidates, manifest hashes; no legal review or approval |
 | Native dependency dispositions | Register validator implemented; real decisions pending | Validates human-authored keep/replace/rewrite/exclude/pending records; no Chromium dependency has been dispositioned yet |
+| Unified dependency graph | Exporter implemented, fixture CI pending | Merges observed GN edges, gclient checkout records, generator I/O, and explicit evidence-backed bindings; real exports pending |
 
 ## Test infrastructure inventory
 
@@ -51,3 +53,7 @@ No real Chromium graph/dependency exports, complete source audit, source migrati
 ## Native dependency disposition
 
 `tools/dependency_disposition.py` validates a human-authored register and emits JSON/Markdown reports. It enforces decision-specific evidence fields and requires a named reviewer plus timestamp for accepted decisions. It does not discover dependencies or make decisions. See [NATIVE_DEPENDENCY_DISPOSITION.md](NATIVE_DEPENDENCY_DISPOSITION.md).
+
+## Unified dependency graph
+
+`tools/dependency_graph.py` merges evaluated GN target relationships, gclient declared/actual checkout records, and generator input/output relationships. It keeps GN targets and checkout dependencies in separate namespaces. A GN-to-checkout consumption edge is added only from an explicit evidence-backed bindings file; missing bindings are treated as unknown, not proof of non-use. See [UNIFIED_DEPENDENCY_GRAPH.md](UNIFIED_DEPENDENCY_GRAPH.md).

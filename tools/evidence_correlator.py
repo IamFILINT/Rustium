@@ -16,7 +16,7 @@ def load(path: Path, required: bool = True) -> Any:
 
 def norm(value: str) -> str:
     value=value.replace("\\","/").lstrip("./")
-    return value.removeprefix("src/").strip("/")
+    return value.removeprefix("//").removeprefix("src/").strip("/")
 
 def under(path: str, prefix: str) -> bool:
     p, q = norm(path), norm(prefix)
@@ -40,11 +40,18 @@ def correlate(checkout: dict, licenses: dict, exports: list[tuple[str,dict]]) ->
         vend=[x for x in third if norm(x.get("directory","")) == path or under(path,x.get("directory","")) or under(x.get("directory",""),path)]
         lic=[x for x in license_files if under(x.get("path",""),path)]
         man=[x for x in manifests if under(x.get("path",""),path)]
-        rows.append({**row,"correlation":{
+        revision_differences=[]
+        for config in sorted(set(row["declared"]) | set(row["actual"])):
+            de=row["declared"].get(config); ae=row["actual"].get(config)
+            dr=de.get("rev") if isinstance(de,dict) else None
+            ar=ae.get("rev") if isinstance(ae,dict) else None
+            if dr is not None and ar is not None and dr != ar:
+                revision_differences.append({"configuration":config,"declared_rev":dr,"actual_rev":ar})
+        rows.append({**row,"revision_differences":revision_differences,"correlation":{
             "third_party_metadata_candidates":[x.get("directory") for x in vend],
             "license_file_candidates":[x.get("path") for x in lic],
             "manifest_candidates":[x.get("path") for x in man],
-            "review_state":"candidate-only",
+            "review_state":"candidate-only",\n            "revision_status":"mismatch" if revision_differences else "no-mismatch-observed",
             "notes":["Path overlap is a discovery hint, not proof that metadata applies to this exact dependency or revision."]
         }})
     hook_rows=[{"file":s.get("file"),"line":s.get("line"),"text":s.get("text"),
@@ -97,6 +104,11 @@ def self_test():
     assert r["counts"]["dependencies_with_license_candidates"]==1
     assert r["counts"]["dependencies_with_manifest_candidates"]==1
     assert r["counts"]["gn_path_overlap_candidates"]==1
+    assert r["dependencies"][0]["revision_differences"]==[]
+    payload["gclient_actual_revisions.json"]["src/third_party/alpha"]["rev"]="different"
+    mismatch=correlate(checkout,licenses,[("linux",payload)])
+    assert mismatch["dependencies"][0]["revision_differences"][0]["actual_rev"]=="different"
+    assert mismatch["dependencies"][0]["correlation"]["revision_status"]=="mismatch"
     assert r["counts"]["hook_declarations"]==1 and r["counts"]["cipd_reference_lines"]==1
     print("evidence correlation self-test: PASS")
 
@@ -104,7 +116,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--checkout-inputs",type=Path); p.add_argument("--license-provenance",type=Path)
     p.add_argument("--export",action="append",default=[],metavar="NAME=DIR")
-    p.add_argument("--output",type=Path,default=Path("ruthenium-evidence-correlation"))
+    p.add_argument("--output",type=Path,default=Path("rustium-evidence-correlation"))
     p.add_argument("--self-test",action="store_true"); a=p.parse_args()
     if a.self_test: self_test(); return 0
     if not a.checkout_inputs or not a.license_provenance or not a.export:

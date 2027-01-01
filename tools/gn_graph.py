@@ -25,6 +25,31 @@ def run(command: list[str], timeout: int) -> subprocess.CompletedProcess[str]:
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(f"Command timed out after {timeout}s: {' '.join(command)}") from exc
 
+def extract_generation_targets(graph: Any) -> list[dict[str, Any]]:
+    """Select GN action-like targets while preserving their original properties."""
+    targets = graph.get("targets", graph) if isinstance(graph, dict) else {}
+    if not isinstance(targets, dict):
+        return []
+    action_types = {"action", "action_foreach", "copy", "generated_file"}
+    useful_fields = (
+        "type", "toolchain", "script", "args", "depfile", "inputs",
+        "sources", "outputs", "deps", "public_deps", "data_deps",
+    )
+    rows = []
+    for label, properties in targets.items():
+        if not isinstance(properties, dict):
+            continue
+        target_type = properties.get("type")
+        if target_type not in action_types and not (
+            properties.get("script") and properties.get("outputs")
+        ):
+            continue
+        row = {"label": label}
+        row.update({key: properties[key] for key in useful_fields if key in properties})
+        rows.append(row)
+    return rows
+
+
 def export_graph(gn: str, out_dir: Path, output: Path, timeout: int) -> dict[str, Any]:
     out_dir = out_dir.resolve()
     if not out_dir.is_dir():
@@ -39,9 +64,12 @@ def export_graph(gn: str, out_dir: Path, output: Path, timeout: int) -> dict[str
         raise RuntimeError("GN did not return valid JSON for gn desc //... --format=json; check GN version and command compatibility.") from exc
     targets = run(ls_cmd, timeout)
     args = run(args_cmd, timeout)
+    generation_targets = extract_generation_targets(graph)
     output.mkdir(parents=True, exist_ok=True)
     (output / "gn_target_graph.json").write_text(json.dumps(graph, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (output / "gn_targets.txt").write_text(targets.stdout, encoding="utf-8")
+    (output / "gn_generation_targets.json").write_text(
+        json.dumps(generation_targets, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (output / "gn_args.txt").write_text(args.stdout, encoding="utf-8")
     metadata = {
         "schema_version": 1,
@@ -50,6 +78,7 @@ def export_graph(gn: str, out_dir: Path, output: Path, timeout: int) -> dict[str
         "output_directory": str(out_dir),
         "commands": {"desc": desc_cmd, "ls": ls_cmd, "args": args_cmd},
         "target_count": sum(1 for line in targets.stdout.splitlines() if line.strip()),
+        "generation_target_count": len(generation_targets),
         "graph_json_top_level_type": type(graph).__name__,
         "limitations": [
             "The graph represents only the GN configuration already generated in this output directory.",
@@ -71,7 +100,7 @@ def self_test() -> None:
         fake_gn.write_text(
             "import json, sys\n"
             "a=sys.argv[1:]\n"
-            "if a[0]=='desc': print(json.dumps({'//:demo(//toolchain:default)': {'type':'group','deps':[]}}))\n"
+            "if a[0]=='desc': print(json.dumps({'//:demo(//toolchain:default)': {'type':'group','deps':[]}, '//tools:codegen(//toolchain:default)': {'type':'action','script':'//tools/gen.py','inputs':['//tools/schema.idl'],'outputs':['//out/gen/schema.cc']}}))\n"
             "elif a[0]=='ls': print('//:demo\\n//base:unit_tests')\n"
             "elif a[0]=='args': print('target_os = linux')\n"
             "else: raise SystemExit(2)\n", encoding="utf-8")
@@ -85,6 +114,9 @@ def self_test() -> None:
         assert result["target_count"] == 2, result
         graph = json.loads((output / "gn_target_graph.json").read_text(encoding="utf-8"))
         assert any(label.startswith("//:demo") for label in graph)
+        generation = json.loads((output / "gn_generation_targets.json").read_text(encoding="utf-8"))
+        assert len(generation) == 1 and generation[0]["script"] == "//tools/gen.py"
+        assert result["generation_target_count"] == 1
         assert (output / "gn_args.txt").exists()
     print("gn graph self-test: PASS")
 
@@ -105,7 +137,7 @@ def main() -> int:
         parser.error("--timeout must be positive")
     metadata = export_graph(args.gn, args.out_dir, args.output, args.timeout)
     print(f"GN graph exported to {args.output.resolve()}")
-    print(json.dumps({"output_directory": metadata["output_directory"], "target_count": metadata["target_count"]}, indent=2))
+    print(json.dumps({"output_directory": metadata["output_directory"], "target_count": metadata["target_count"], "generation_target_count": metadata["generation_target_count"]}, indent=2))
     return 0
 
 if __name__ == "__main__":

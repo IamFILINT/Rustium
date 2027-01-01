@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       chromium_revision:
-        description: "Chromium commit or ref to audit"
+        description: "Exact 40-character Chromium commit SHA to audit"
         required: true
         default: "3a1d5c4a15590b3306bb3d9fd84f066c29d38e44"
 
@@ -28,13 +28,19 @@ jobs:
 
       - name: Fetch and pin Chromium
         shell: bash
+        env:
+          CHROMIUM_REVISION: ${{ inputs.chromium_revision }}
         run: |
           set -euo pipefail
+          if [[ ! "$CHROMIUM_REVISION" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "chromium_revision must be an exact 40-character commit SHA" >&2
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/chromium-checkout"
           cd "$RUNNER_TEMP/chromium-checkout"
           fetch --nohooks chromium
           cd src
-          git fetch origin "${{ inputs.chromium_revision }}"
+          git fetch origin "$CHROMIUM_REVISION"
           git checkout --detach FETCH_HEAD
           CHROMIUM_SHA="$(git rev-parse HEAD)"
           # Keep gclient from silently moving src away from the requested audit revision.

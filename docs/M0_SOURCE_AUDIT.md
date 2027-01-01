@@ -33,6 +33,12 @@ The inventory tool currently emits:
 - `license_candidates.json`
 - `audit_summary.md`
 
+The repository now includes two additional evidence-producing tools:
+- `tools/gn_graph.py`: exports GN's evaluated target description from an already-generated output directory;
+- `tools/deps_audit.py`: delegates effective dependency resolution and revision capture to `gclient revinfo`, while hashing the DEPS configuration files.
+
+These tools are not yet evidence of a completed Chromium audit; they must be run against the pinned, complete checkout for each required platform configuration.
+
 Additional dedicated passes are required for:
 - `gn_target_inventory.json`: evaluated GN target graph for each supported platform/configuration;
 - `deps_closure.json`: recursively resolved DEPS closure, including conditions and revisions;

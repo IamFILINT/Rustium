@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest fully successful tooling validation: [Run #55](https://github.com/IamFILINT/Ruthenium/actions/runs/53130321714). All seven audit-tool self-tests and Python compilation passed, including the corrected test-infrastructure and SPDX fixtures.
+Latest fully successful tooling validation: [Run #58](https://github.com/IamFILINT/Ruthenium/actions/runs/53130489604). Python compilation and all eight audit-tool self-tests passed, including the unified dependency graph exporter.
 
 ## Repository bootstrap
 
@@ -32,7 +32,7 @@ Latest fully successful tooling validation: [Run #55](https://github.com/IamFILI
 | Test infrastructure | Tool implemented, fixture CI passed | Candidate-count fixture corrected; no Chromium tests executed |
 | License and provenance | Signal scanner implemented, fixture CI passed | SPDX text, license candidates, manifest hashes; no legal review or approval |
 | Native dependency dispositions | Register validator implemented; real decisions pending | Validates human-authored keep/replace/rewrite/exclude/pending records; no Chromium dependency has been dispositioned yet |
-| Unified dependency graph | Exporter implemented, fixture CI pending | Merges observed GN edges, gclient checkout records, generator I/O, and explicit evidence-backed bindings; real exports pending |
+| Unified dependency graph | Exporter implemented, fixture CI passed | Merges observed GN edges, gclient checkout records, generator I/O, and explicit evidence-backed bindings; real exports pending |
 
 ## Test infrastructure inventory
 

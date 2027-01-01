@@ -17,7 +17,9 @@ It is not a Rust wrapper around Chromium, a C++ port with Rust bindings, or a co
 
 ## Current status
 
-**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, cross-configuration platform comparison, test-infrastructure candidate inventory, license/provenance signal inventory, a human-reviewed native dependency disposition register validator, a unified GN/gclient dependency graph exporter, a dependency evidence coverage auditor, and a non-Git checkout input inventory for hooks, CIPD, submodules, and third-party metadata, plus a candidate-only evidence correlator for revisions, licenses, manifests, hooks, CIPD, and GN path overlaps.
+**M0 — source and dependency audit tooling.** Rustium now includes filesystem inventory, evaluated GN graph export, gclient revision export, generator-action extraction, platform comparison, test-infrastructure and license/provenance inventories, native dependency disposition validation, unified GN/gclient graph construction, evidence coverage analysis, non-Git checkout input inventory, candidate-only evidence correlation, and GN-root dependency reachability analysis.
+
+The latest tooling addition, `tools/dependency_resolution.py`, traces GN target dependency paths to checkout dependencies only when explicit evidence-backed bindings exist in the unified graph. Unbound dependencies remain unresolved.
 
 A complete Chromium checkout has not yet been scanned, and real per-platform GN/DEPS exports have not yet been produced. The tools are fixture-tested; they are not evidence that Chromium has been fully audited. No source migration is claimed.
 
@@ -33,6 +35,8 @@ A complete Chromium checkout has not yet been scanned, and real per-platform GN/
 - [License and provenance inventory](docs/LICENSE_PROVENANCE.md)
 - [Native dependency disposition](docs/NATIVE_DEPENDENCY_DISPOSITION.md)
 - [Unified dependency graph](docs/UNIFIED_DEPENDENCY_GRAPH.md)
+- [Dependency resolution](docs/DEPENDENCY_RESOLUTION.md)
+- [Dependency evidence coverage](docs/DEPENDENCY_EVIDENCE_COVERAGE.md)
 - [Non-Git checkout input inventory](docs/CHECKOUT_INPUTS.md)
 - [M0 evidence correlation](docs/EVIDENCE_CORRELATION.md)
 - [Build and CI strategy](docs/BUILD_AND_CI.md)
@@ -56,47 +60,31 @@ python3 tools/platform_matrix.py \
   --output /audit/platform-matrix
 ```
 
-Inventory test infrastructure:
+Inventory test and license/provenance signals:
 
 ```bash
-python3 tools/test_infrastructure.py \
-  --root /path/to/chromium/src \
-  --gn-export linux-x64=/audit/linux-x64 \
-  --output /audit/test-infrastructure
+python3 tools/test_infrastructure.py --root /path/to/chromium/src --gn-export linux-x64=/audit/linux-x64 --output /audit/test-infrastructure
+python3 tools/license_provenance.py --root /path/to/chromium/src --output /audit/license-provenance
+python3 tools/checkout_inputs.py --root /path/to/chromium/src --output /audit/checkout-inputs
 ```
 
-Inventory license and provenance signals:
+Build the unified graph and resolve dependency reachability:
 
 ```bash
-python3 tools/license_provenance.py \
-  --root /path/to/chromium/src \
-  --output /audit/license-provenance
-```
-
-Validate a human-authored native dependency disposition register:
-
-```bash
-python3 tools/dependency_disposition.py \\
-  --input /audit/native-dependency-dispositions.json \\
-  --output /audit/dependency-disposition
-
-python3 tools/dependency_graph.py \\
-  --config linux-x64=/audit/linux-x64 \\
-  --config mac-arm64=/audit/mac-arm64 \\
+python3 tools/dependency_graph.py \
+  --config linux-x64=/audit/linux-x64 \
+  --config mac-arm64=/audit/mac-arm64 \
   --output /audit/unified-dependency-graph
 
-python3 tools/checkout_inputs.py \\
-  --root /path/to/chromium/src \\
-  --output /audit/checkout-inputs
-
-python3 tools/evidence_correlator.py \\
-  --checkout-inputs /audit/checkout-inputs/checkout_inputs.json \\
-  --license-provenance /audit/license-provenance/license_provenance.json \\
-  --export linux-x64=/audit/linux-x64 \\
-  --output /audit/evidence-correlation
+python3 tools/dependency_resolution.py \
+  --graph /audit/unified-dependency-graph/dependency_graph.json \
+  --root 'gn://browser:browser' \
+  --output /audit/dependency-resolution
 ```
 
-Each tool has a fixture-based self-test using `--self-test`. The dependency-disposition validator checks a human-authored decision register; it does not automatically decide whether a dependency should be retained, replaced, rewritten, or excluded. These tools produce evidence and candidate lists, not claims of complete coverage, successful builds, or legal approval.
+Omit `--root` to analyze every GN target. The dependency-resolution tool follows only explicit, evidence-backed GN-to-checkout bindings; it does not guess dependency relationships.
+
+Each tool has a fixture-based self-test using `--self-test`. These tools produce evidence and candidate lists, not claims of complete coverage, successful Chromium builds, or legal approval.
 
 ## CI
 

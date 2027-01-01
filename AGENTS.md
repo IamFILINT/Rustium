@@ -96,7 +96,30 @@ For repeatability:
 
 The GitHub Actions full-audit workflow currently targets a self-hosted Linux x64 runner labelled `large-disk`. If the user runs the audit locally, use the documented tools against their local complete checkout and save outputs outside the source and Rustium repositories. Do not change the workflow to a hosted runner or claim it ran unless an actual workflow run proves that.
 
-## 7. Engineering workflow
+## 7. Incremental and resumable M0 execution
+
+The M0 audit may be too large for a single monolithic scan on the available laptop or runner. Use deterministic, resumable chunks where they reduce peak resource use. Chunking is an execution strategy for existing audit tools, not a reason to create another generic audit framework or wrapper scripts.
+
+### Required approach
+
+1. **Pin the checkout first.** Complete the official Chromium checkout and gclient sync, then record and verify the exact Chromium src commit SHA and effective checkout/configuration state. Every chunk and global export must refer to that same baseline.
+2. **Define a deterministic chunk manifest.** Partition the source tree into non-overlapping, explicitly listed directory scopes. Cover the full source tree, including root-level files and relevant directories such as third_party. Record each chunk ID, exact relative paths, scan type, status, output location, and errors. Make coverage and omissions auditable.
+3. **Reuse existing tools.** Read each tool's documentation and inspect its actual CLI. Run filesystem, test-infrastructure, license/provenance, and checkout-input scans per chunk only where the tool genuinely supports that scope. Use separate output directories or unique output names to prevent overwrites. Do not assume every tool is chunkable.
+4. **Keep global operations global.** Run gclient revinfo / DEPS resolution against the complete checkout, and generate each required GN output directory and export its graph once per configuration. Directory chunks are not independent DEPS or GN graphs; dependencies and target edges cross directory boundaries.
+5. **Preserve cross-chunk relationships.** Retain original repository-relative paths, exact dependency identities, configuration labels, and generator input/output paths. Deduplicate only by stable identity and retain all source locations. Never infer dependency bindings from co-location or similar names.
+6. **Make execution resumable.** Persist each chunk result and status as soon as it completes. Reuse a result only when its Chromium SHA, chunk definition, relevant tool version/code identity, configuration, and required inputs match the current run. Re-run failed, incomplete, stale, or mismatched chunks; never mark partial output complete.
+7. **Merge and validate.** Use existing evidence-correlation, unified dependency-graph, dependency-resolution, and dependency-coverage tools where their input contracts apply. Verify every manifest path is accounted for, chunks neither overlap nor omit paths, required global exports exist for each configuration, and unresolved cross-chunk references remain explicitly unresolved. Record coverage metrics and failures.
+8. **Report honestly.** Distinguish complete chunk coverage from complete M0. A complete filesystem scan does not mean dependency, GN, platform, license, or semantic review is complete. M0 remains open until every roadmap exit criterion is supported by real evidence.
+
+### Resource and scope rules
+
+- Chunking reduces per-scan working set and makes retries cheaper; it does not reduce the disk space required for the complete Chromium checkout.
+- Keep the Chromium checkout, build output directories, and large evidence artifacts outside the Rustium repository. Do not commit them.
+- Prefer a small number of meaningful top-level chunks. Split a large directory further only when measured resource limits justify it.
+- Do not add a chunk runner, manifest framework, merger, or generic script unless an existing tool demonstrably cannot support a required step. First document the concrete gap and implement the smallest justified change.
+- If a scan is global or cannot safely be partitioned, run it once and document that fact rather than forcing artificial chunks.
+- If a scan fails, preserve completed outputs and the exact failure; resume only work whose evidence remains valid.
+## 8. Engineering workflow
 
 For every task:
 
@@ -113,7 +136,7 @@ For every task:
 
 If a task is blocked by missing hardware, credentials, runner capacity, upstream data, or user action, state the exact blocker. Do not simulate success, fabricate audit output, or silently replace a required real audit with fixtures.
 
-## 8. Validation commands
+## 9. Validation commands
 
 Run the focused tool self-test for a tool change, for example:
 
@@ -141,7 +164,7 @@ python3 tools/dependency_resolution.py --self-test
 
 A passing tooling self-test proves only that the tool passed its fixtures. It does not prove that Chromium was fully checked out, built, tested, or audited.
 
-## 9. Dependency and migration reasoning
+## 10. Dependency and migration reasoning
 
 Never assume C++ can be mechanically translated to Rust while preserving semantics. Templates, macros, object lifetime, aliasing, ownership, exceptions, virtual dispatch, concurrency, ABI assumptions, platform APIs, and generated code require explicit analysis and often redesign.
 
@@ -156,7 +179,7 @@ For every candidate Rust replacement, evaluate at least:
 
 Projects mentioned in `docs/ARCHITECTURE.md` are candidates for evaluation, not approved drop-in replacements.
 
-## 10. Documentation and communication
+## 11. Documentation and communication
 
 - Keep documentation factual, concise, and consistent with repository evidence.
 - Distinguish implemented tooling, fixture-tested behavior, real Chromium audit results, and future plans.
@@ -166,7 +189,7 @@ Projects mentioned in `docs/ARCHITECTURE.md` are candidates for evaluation, not 
 - Explain significant technical decisions and blockers clearly.
 - Avoid adding plans or scripts that do not advance the current roadmap milestone.
 
-## 11. Definition of done
+## 12. Definition of done
 
 A change is not done merely because files were edited or a commit was created.
 

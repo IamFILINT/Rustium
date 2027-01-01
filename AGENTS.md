@@ -94,7 +94,9 @@ For repeatability:
 - record the SHA, platform/configuration, tool versions, and audit timestamp;
 - do not reuse a stale checkout without verifying its identity and sync state.
 
-The GitHub Actions full-audit workflow currently targets a self-hosted Linux x64 runner labelled `large-disk`. If the user runs the audit locally, use the documented tools against their local complete checkout and save outputs outside the source and Rustium repositories. Do not change the workflow to a hosted runner or claim it ran unless an actual workflow run proves that.
+The GitHub Actions full-audit workflow currently targets a self-hosted Linux x64 runner labelled `large-disk`.
+
+The user's current local machine has only been described as having **several GB of free disk space**; this is an approximate statement, not a measured capacity. Treat local storage as a hard preflight blocker: do not start a full Chromium checkout or assume chunking makes it fit. Before checkout, obtain an actual `df -h` measurement and compare available space with the current checkout requirements; if insufficient, stop and discuss storage options. The known laptop also has 4 GB RAM, so avoid assuming GN generation will be reliable without checking memory and swap. If the user runs the audit locally, use the documented tools against their local complete checkout and save outputs outside the source and Rustium repositories. Do not change the workflow to a hosted runner or claim it ran unless an actual workflow run proves that.
 
 ## 7. Incremental and resumable M0 execution
 

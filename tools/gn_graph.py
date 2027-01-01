@@ -29,14 +29,14 @@ def export_graph(gn: str, out_dir: Path, output: Path, timeout: int) -> dict[str
     out_dir = out_dir.resolve()
     if not out_dir.is_dir():
         raise ValueError(f"GN output directory does not exist: {out_dir}")
-    desc_cmd = [gn, "desc", str(out_dir), "--all", "--format=json"]
-    ls_cmd = [gn, "ls", str(out_dir), "//..."]
+    desc_cmd = [gn, "desc", str(out_dir), "//...", "--format=json", "--all-toolchains"]
+    ls_cmd = [gn, "ls", str(out_dir), "//...", "--all-toolchains"]
     args_cmd = [gn, "args", str(out_dir), "--list", "--short"]
     desc = run(desc_cmd, timeout)
     try:
         graph = json.loads(desc.stdout)
     except json.JSONDecodeError as exc:
-        raise RuntimeError("GN did not return valid JSON for gn desc --all --format=json; check GN version and command compatibility.") from exc
+        raise RuntimeError("GN did not return valid JSON for gn desc //... --format=json; check GN version and command compatibility.") from exc
     targets = run(ls_cmd, timeout)
     args = run(args_cmd, timeout)
     output.mkdir(parents=True, exist_ok=True)
@@ -71,7 +71,7 @@ def self_test() -> None:
         fake_gn.write_text(
             "import json, sys\n"
             "a=sys.argv[1:]\n"
-            "if a[0]=='desc': print(json.dumps({'//:demo': {'type':'group','deps':[]}}))\n"
+            "if a[0]=='desc': print(json.dumps({'//:demo(//toolchain:default)': {'type':'group','deps':[]}}))\n"
             "elif a[0]=='ls': print('//:demo\\n//base:unit_tests')\n"
             "elif a[0]=='args': print('target_os = \\"linux\\"')\n"
             "else: raise SystemExit(2)\n", encoding="utf-8")
@@ -84,7 +84,7 @@ def self_test() -> None:
         result = export_graph(str(shim), out_dir, output, 10)
         assert result["target_count"] == 2, result
         graph = json.loads((output / "gn_target_graph.json").read_text(encoding="utf-8"))
-        assert "//:demo" in graph
+        assert any(label.startswith("//:demo") for label in graph)
         assert (output / "gn_args.txt").exists()
     print("gn graph self-test: PASS")
 

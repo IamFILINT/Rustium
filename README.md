@@ -27,6 +27,7 @@ A complete Chromium checkout has not yet been scanned. The current scanner does 
 - [Architecture direction](docs/ARCHITECTURE.md)
 - [M0 source audit](docs/M0_SOURCE_AUDIT.md)
 - [GN target graph export](docs/GN_GRAPH_EXPORT.md)
+- [Recursive DEPS audit](docs/DEPS_AUDIT.md)
 - [Build and CI strategy](docs/BUILD_AND_CI.md)
 - [Roadmap](docs/ROADMAP.md)
 
@@ -57,6 +58,17 @@ python3 tools/gn_graph.py \
 ```
 
 See [GN graph export instructions](docs/GN_GRAPH_EXPORT.md). Run once per platform/configuration.
+
+Resolve the effective gclient dependency closure and record actual revisions:
+
+```bash
+python3 tools/deps_audit.py \
+  --root /path/to/chromium-checkout \
+  --output /path/to/ruthenium-audit/deps \
+  --include-all-os
+```
+
+See [DEPS audit instructions](docs/DEPS_AUDIT.md).
 
 ## CI
 

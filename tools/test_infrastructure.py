@@ -180,7 +180,7 @@ def self_test() -> None:
         }
         (export / "gn_target_graph.json").write_text(json.dumps(graph), encoding="utf-8")
         report = build_report(root, [f"linux={export}"])
-        assert report["counts"]["path_test_candidates"] == 2
+        assert report["counts"]["path_test_candidates"] == 3
         assert report["counts"]["harness_config_candidates"] == 1
         assert report["counts"]["test_data_path_candidates"] >= 1
         assert report["gn_test_targets"]["linux"][0]["label"] == "//base:unit_tests"

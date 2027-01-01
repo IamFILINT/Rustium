@@ -1,4 +1,4 @@
-name: Validate Ruthenium tooling
+name: Validate Rustium tooling
 # Deterministic fixture tests for all source-audit utilities.
 
 on:

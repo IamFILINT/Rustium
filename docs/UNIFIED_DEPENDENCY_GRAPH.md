@@ -57,14 +57,14 @@ An optional disposition register can be attached with `--dispositions`. The tool
 Outputs:
 
 - `dependency_graph.json`: complete normalized nodes, edges, configuration observations, and evidence.
-- `dependency_graph.md`: summary counts and review requirements.
+- `dependency_graph.md`: summary counts, checkout dependencies without explicit GN bindings, and review requirements.
 
 ## Interpretation rules
 
 1. GN target dependencies describe build-graph relationships, not necessarily all runtime or source-level dependencies.
 2. gclient records describe checkout revisions, not a complete semantic mapping to GN targets.
 3. Generator inputs and outputs are paths; generated code ownership and generator implementation dependencies need further tracing.
-4. A missing GN-to-checkout binding is unknown, not proof of non-use.
+4. A missing GN-to-checkout binding is unknown, not proof of non-use. The report lists checkout dependencies without explicit bindings so auditors can prioritize evidence gathering.
 5. CIPD packages, hooks, toolchains, vendored sources, system libraries, and non-git dependencies require additional inventory sources.
 6. Configuration absence is only meaningful for the exports actually supplied.
 7. An attached disposition is metadata. This tool does not approve decisions or replace license/security review.

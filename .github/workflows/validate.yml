@@ -1,4 +1,5 @@
 name: Validate Ruthenium tooling
+# Keep all source-audit utilities covered by deterministic fixture tests.
 
 on:
   push:

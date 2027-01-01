@@ -1,5 +1,6 @@
 name: Validate Ruthenium tooling
 # Keep all source-audit utilities covered by deterministic fixture tests.
+# GN graph tests also cover action-level generator input/output extraction.
 
 on:
   push:

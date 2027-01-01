@@ -12,6 +12,8 @@ Last updated: 2027-01-01
 - [x] First-pass inventory scanner added
 - [x] GN evaluated target graph exporter added
 - [x] GN exporter usage and limitations documented
+- [x] gclient-based DEPS audit tool added
+- [x] DEPS audit usage and limitations documented
 - [x] Hosted-runner tooling validation workflow added
 - [x] Manual self-hosted full-checkout audit workflow added
 
@@ -21,7 +23,7 @@ Last updated: 2027-01-01
 |---|---|---|
 | Repository and revision baseline | Partial | Prior research snapshot recorded; revision must be revalidated during full checkout |
 | Filesystem inventory | Tool ready, not run on full checkout | Requires completed gclient checkout |
-| Recursive DEPS closure | Not done | Regex candidates are not dependency resolution |
+| Recursive DEPS closure | gclient-based exporter implemented; real Chromium run pending | Requires a complete gclient checkout and platform-specific review |
 | GN target graph | Exporter implemented; real Chromium export pending | Requires generated GN output directories for each platform/configuration |
 | Generated-code provenance | Not done | Current scanner only emits filename/path candidates |
 | Platform matrix | Not done | Textual markers are not build evidence |
@@ -33,4 +35,4 @@ Last updated: 2027-01-01
 
 The complete Chromium checkout is too large to assume a standard GitHub-hosted runner can handle. The full audit workflow requires a self-hosted Linux x64 runner carrying the `large-disk` label and sufficient disk, memory, CPU, and network capacity.
 
-The GN exporter has a fixture-based self-test wired into CI; a real Chromium graph has not yet been exported. No full Chromium source audit, source migration, or Rust browser implementation is claimed at this stage.
+The GN and DEPS exporters have fixture-based self-tests wired into CI; real Chromium graph/dependency exports have not yet been produced. No full Chromium source audit, source migration, or Rust browser implementation is claimed at this stage.

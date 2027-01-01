@@ -17,7 +17,7 @@ It is not a Rust wrapper around Chromium, a C++ port with Rust bindings, or a co
 
 ## Current status
 
-**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, cross-configuration platform comparison, test-infrastructure candidate inventory, license/provenance signal inventory, a human-reviewed native dependency disposition register validator, and a unified GN/gclient dependency graph exporter.
+**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, cross-configuration platform comparison, test-infrastructure candidate inventory, license/provenance signal inventory, a human-reviewed native dependency disposition register validator, a unified GN/gclient dependency graph exporter, a dependency evidence coverage auditor, and a non-Git checkout input inventory for hooks, CIPD, submodules, and third-party metadata.
 
 A complete Chromium checkout has not yet been scanned, and real per-platform GN/DEPS exports have not yet been produced. The tools are fixture-tested; they are not evidence that Chromium has been fully audited. No source migration is claimed.
 
@@ -33,6 +33,7 @@ A complete Chromium checkout has not yet been scanned, and real per-platform GN/
 - [License and provenance inventory](docs/LICENSE_PROVENANCE.md)
 - [Native dependency disposition](docs/NATIVE_DEPENDENCY_DISPOSITION.md)
 - [Unified dependency graph](docs/UNIFIED_DEPENDENCY_GRAPH.md)
+- [Non-Git checkout input inventory](docs/CHECKOUT_INPUTS.md)
 - [Build and CI strategy](docs/BUILD_AND_CI.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Current status](docs/STATUS.md)
@@ -82,6 +83,10 @@ python3 tools/dependency_graph.py \\
   --config linux-x64=/audit/linux-x64 \\
   --config mac-arm64=/audit/mac-arm64 \\
   --output /audit/unified-dependency-graph
+
+python3 tools/checkout_inputs.py \\
+  --root /path/to/chromium/src \\
+  --output /audit/checkout-inputs
 ```
 
 Each tool has a fixture-based self-test using `--self-test`. The dependency-disposition validator checks a human-authored decision register; it does not automatically decide whether a dependency should be retained, replaced, rewritten, or excluded. These tools produce evidence and candidate lists, not claims of complete coverage, successful builds, or legal approval.

@@ -164,7 +164,8 @@ def self_test() -> None:
         assert report["counts"]["license_file_candidates"] == 1
         assert report["counts"]["dependency_manifest_candidates"] == 1
         assert report["license_file_candidates"][0]["spdx_identifiers"] == ["MIT"]
-        assert report["spdx_identifier_files"][0]["identifiers"] == ["Apache-2.0 OR MIT"]
+        source_spdx = next(row for row in report["spdx_identifier_files"] if row["path"] == "src/main.rs")
+        assert source_spdx["identifiers"] == ["Apache-2.0 OR MIT"]
         out = root / "report"
         write_report(report, out)
         assert (out / "license_provenance.json").is_file()

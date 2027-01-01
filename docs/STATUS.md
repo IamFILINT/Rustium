@@ -38,9 +38,12 @@ Latest confirmed tooling validation: [Run #94](https://github.com/IamFILINT/Rust
 | Unified dependency graph | Exporter implemented, real exports pending | GN-to-checkout bindings require explicit source evidence |
 | Dependency evidence coverage | Tool implemented, real register pending | Requires real graph and human-reviewed evidence register |
 | Evidence correlation | Tool implemented, real exports pending | Correlations remain candidate-only; no inferred bindings |
-| Dependency resolution | Tool implemented, CI integration pending | Computes GN-root reachability through explicit checkout bindings; no real exports or bindings yet |
+| Dependency resolution | Tool implemented, fixture CI passed | Computes GN-root reachability through explicit checkout bindings; real exports and binding evidence remain pending |
 
 ## Dependency resolution
+
+The fixture suite passed in [Run #100](https://github.com/IamFILINT/Rustium/actions/runs/53132005013), including Python compilation and the dependency-resolution self-test.
+
 
 `tools/dependency_resolution.py` traverses GN dependency edges separately for each exported configuration, then follows only explicit `consumes-checkout-dependency` bindings. It reports root-target closures, dependency consumer mappings, and shortest witness paths. Unbound checkout dependencies remain unresolved rather than being treated as unused. See [DEPENDENCY_RESOLUTION.md](DEPENDENCY_RESOLUTION.md).
 

@@ -14,6 +14,7 @@ Latest tooling CI: [Run #22 — success](https://github.com/IamFILINT/Ruthenium/
 - [x] First-pass inventory scanner added
 - [x] GN evaluated target graph exporter added
 - [x] GN exporter usage and limitations documented
+- [x] First-pass GN code-generation action extraction added
 - [x] gclient-based DEPS audit tool added
 - [x] DEPS audit usage and limitations documented
 - [x] Hosted-runner tooling validation workflow added
@@ -27,7 +28,7 @@ Latest tooling CI: [Run #22 — success](https://github.com/IamFILINT/Ruthenium/
 | Filesystem inventory | Tool ready, not run on full checkout | Requires completed gclient checkout |
 | Recursive DEPS closure | gclient-based exporter implemented; real Chromium run pending | Requires a complete gclient checkout and platform-specific review |
 | GN target graph | Exporter implemented; real Chromium export pending | Requires generated GN output directories for each platform/configuration |
-| Generated-code provenance | Not done | Current scanner only emits filename/path candidates |
+| Generated-code provenance | Partial | GN action-like targets now export scripts, inputs, outputs, and deps; generator module tracing and full output ownership remain open |
 | Platform matrix | Not done | Textual markers are not build evidence |
 | Test inventory | First-pass candidates only | Test harnesses and data still need mapping |
 | License review | Not done | Filename candidates are not legal review |

@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest fully successful tooling validation: [Run #58](https://github.com/IamFILINT/Ruthenium/actions/runs/53130489604). Python compilation and all eight audit-tool self-tests passed, including the unified dependency graph exporter.
+Latest completed validation before the current dependency-coverage change: [Run #63](https://github.com/IamFILINT/Ruthenium/actions/runs/53130543945) completed successfully. Python compilation and all eight then-existing audit-tool self-tests passed. The new dependency evidence coverage tool and its workflow integration were committed afterward; their CI result is pending.
 
 ## Repository bootstrap
 
@@ -12,11 +12,12 @@ Latest fully successful tooling validation: [Run #58](https://github.com/IamFILI
 - [x] GN evaluated target graph exporter and generator-action extraction added
 - [x] gclient-based DEPS audit exporter added
 - [x] Cross-configuration platform matrix analyzer added
-- [x] Test-infrastructure inventory tool added; fixture expectation corrected
+- [x] Test-infrastructure inventory tool added
 - [x] License/provenance signal inventory tool added
 - [x] Unified GN/gclient dependency graph exporter added
-- [x] Documentation for inventory, GN, DEPS, platform matrix, tests, license/provenance, and dependency disposition added
-- [x] Hosted-runner validation workflow extended to cover all tools
+- [x] Dependency evidence coverage auditor added
+- [x] Documentation for inventory, GN, DEPS, platform matrix, tests, license/provenance, disposition, dependency graph, and evidence coverage added
+- [x] Hosted-runner validation workflow extended to cover the evidence coverage tool
 - [x] Manual self-hosted full-checkout audit workflow added
 
 ## M0 execution status
@@ -29,20 +30,25 @@ Latest fully successful tooling validation: [Run #58](https://github.com/IamFILI
 | GN target graph | Exporter implemented, real exports pending | Requires generated GN output directories for intended configurations |
 | Generated-code provenance | Partial | GN action-like targets expose scripts, inputs, outputs, and deps; imported generator modules and full output ownership remain open |
 | Platform matrix | Analyzer implemented, fixture CI passed | Real comparison pending; no platform coverage is claimed yet |
-| Test infrastructure | Tool implemented, fixture CI passed | Candidate-count fixture corrected; no Chromium tests executed |
+| Test infrastructure | Tool implemented, fixture CI passed | Candidate inventory only; no Chromium tests executed |
 | License and provenance | Signal scanner implemented, fixture CI passed | SPDX text, license candidates, manifest hashes; no legal review or approval |
-| Native dependency dispositions | Register validator implemented; real decisions pending | Validates human-authored keep/replace/rewrite/exclude/pending records; no Chromium dependency has been dispositioned yet |
-| Unified dependency graph | Exporter implemented, fixture CI passed | Merges observed GN edges, gclient checkout records, generator I/O, and explicit evidence-backed bindings; real exports pending |
+| Native dependency dispositions | Register validator implemented; real decisions pending | No Chromium dependency has been dispositioned yet |
+| Unified dependency graph | Exporter implemented, fixture CI passed | Real GN/gclient exports pending; GN-to-checkout bindings require explicit evidence |
+| Dependency evidence coverage | Tool implemented, new CI pending | Six evidence dimensions; real dependency register and graph required |
 
 ## Test infrastructure inventory
 
-`tools/test_infrastructure.py` combines filesystem path/name candidates with optional GN graph exports. It records likely test files, harness configuration files, test-data paths, and GN targets marked `testonly = true` or matching test-related labels. It writes `test_infrastructure.json` and `test_infrastructure.md`.
+`tools/test_infrastructure.py` combines filesystem path/name candidates with optional GN graph exports. It records likely test files, harness configuration files, test-data paths, and GN targets marked `testonly = true` or matching test-related labels. It does not execute Chromium tests.
 
 ## License and provenance inventory
 
-`tools/license_provenance.py` records candidate license/notice files, dependency manifest candidates, SHA-256 hashes, SPDX-License-Identifier text, basic copyright-notice signals, and URLs in candidate license files. It writes `license_provenance.json` and `license_provenance.md`.
+`tools/license_provenance.py` records candidate license/notice files, dependency manifest candidates, SHA-256 hashes, SPDX-License-Identifier text, basic copyright-notice signals, and URLs in candidate license files.
 
 This is evidence collection only. SPDX text is not validated, license compatibility is not decided, hashes do not establish origin, and no legal conclusion is inferred. Vendored sources, generated files, CIPD packages, and transitive dependencies still require separate provenance tracing.
+
+## Dependency evidence coverage
+
+`tools/dependency_coverage.py` checks each checkout dependency in a supplied unified graph against six evidence dimensions: source provenance, revision, license, transitive closure, consumer mapping, and disposition. It distinguishes evidence merely provided from evidence marked verified by a named reviewer and timestamp. It does not independently validate the referenced material or make legal/technical approval decisions. See [DEPENDENCY_EVIDENCE_COVERAGE.md](DEPENDENCY_EVIDENCE_COVERAGE.md).
 
 ## Execution blocker
 

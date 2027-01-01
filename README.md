@@ -26,6 +26,7 @@ A complete Chromium checkout has not yet been scanned. The current scanner does 
 - [Project charter](docs/PROJECT_CHARTER.md)
 - [Architecture direction](docs/ARCHITECTURE.md)
 - [M0 source audit](docs/M0_SOURCE_AUDIT.md)
+- [GN target graph export](docs/GN_GRAPH_EXPORT.md)
 - [Build and CI strategy](docs/BUILD_AND_CI.md)
 - [Roadmap](docs/ROADMAP.md)
 
@@ -46,6 +47,16 @@ python3 tools/inventory.py --self-test
 ```
 
 The tool emits JSON inventories and a Markdown summary. It is a first-pass filesystem and metadata inventory, not a semantic dependency resolver or license certification.
+
+Export an evaluated GN graph from an already-generated Chromium output directory:
+
+```bash
+python3 tools/gn_graph.py \
+  --out-dir /path/to/chromium/src/out/Default \
+  --output /path/to/ruthenium-audit/linux-x64
+```
+
+See [GN graph export instructions](docs/GN_GRAPH_EXPORT.md). Run once per platform/configuration.
 
 ## CI
 

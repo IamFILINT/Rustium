@@ -66,24 +66,59 @@ def git_value(root: Path, *args: str) -> str | None:
         return None
 
 
-def walk_files(root: Path):
-    for current, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith(".venv"))
-        base = Path(current)
-        for name in sorted(names):
-            path = base / name
-            try:
-                if path.is_symlink() or not path.is_file():
+def normalize_scopes(root: Path, scopes: list[str] | None) -> list[str]:
+    if not scopes:
+        return ["."]
+    normalized = []
+    for raw in scopes:
+        if not raw or raw in (".", "./"):
+            normalized.append(".")
+            continue
+        candidate = Path(raw)
+        if candidate.is_absolute():
+            raise ValueError(f"Scope must be repository-relative: {raw}")
+        resolved = (root / candidate).resolve()
+        try:
+            rel = resolved.relative_to(root).as_posix()
+        except ValueError as exc:
+            raise ValueError(f"Scope escapes root: {raw}") from exc
+        if not resolved.exists():
+            raise ValueError(f"Scope does not exist: {raw}")
+        normalized.append(rel)
+    normalized = sorted(set(normalized))
+    for index, first in enumerate(normalized):
+        for second in normalized[index + 1:]:
+            if first == "." or second == "." or first == second \
+                    or second.startswith(first + "/") or first.startswith(second + "/"):
+                raise ValueError(f"Overlapping scopes: {first!r} and {second!r}")
+    return normalized
+
+
+def walk_files(root: Path, scopes: list[str] | None = None):
+    for scope in normalize_scopes(root, scopes):
+        target = root if scope == "." else root / scope
+        if target.is_file():
+            if not target.is_symlink():
+                yield target
+            continue
+        for current, dirs, names in os.walk(target):
+            dirs[:] = sorted(d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith(".venv"))
+            base = Path(current)
+            for name in sorted(names):
+                path = base / name
+                try:
+                    if path.is_symlink() or not path.is_file():
+                        continue
+                    yield path
+                except OSError:
                     continue
-                yield path
-            except OSError:
-                continue
 
 
-def scan(root: Path) -> dict[str, Any]:
+def scan(root: Path, scopes: list[str] | None = None) -> dict[str, Any]:
     root = root.resolve()
     if not root.is_dir():
         raise ValueError(f"Not a directory: {root}")
+    normalized_scopes = normalize_scopes(root, scopes)
 
     ext_counts: Counter[str] = Counter()
     lang_counts: Counter[str] = Counter()
@@ -97,7 +132,7 @@ def scan(root: Path) -> dict[str, Any]:
     file_count = 0
     read_errors: list[str] = []
 
-    for path in walk_files(root):
+    for path in walk_files(root, normalized_scopes):
         rel = path.relative_to(root).as_posix()
         suffix = path.suffix.lower()
         try:
@@ -150,6 +185,7 @@ def scan(root: Path) -> dict[str, Any]:
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "root": str(root),
+        "scopes": normalized_scopes,
         "git": {"revision": revision, "branch": branch, "origin": remote},
         "coverage": {
             "files_seen": file_count,
@@ -176,6 +212,7 @@ def scan(root: Path) -> dict[str, Any]:
             "Platform markers are textual hints, not proof that a target builds on a platform.",
             "License filenames are candidates only; no legal conclusion or license compatibility determination is made.",
             "A checkout is complete only if its gclient sync completed successfully; this tool cannot prove checkout completeness.",
+            "Scoped runs cover only the supplied repository-relative scopes; unscanned paths are not proven absent.",
         ],
     }
 
@@ -256,12 +293,25 @@ def self_test() -> None:
         assert result["platform_markers"][0]["markers"] == ["windows"]
         assert result["coverage"]["test_candidates"] == 1
         assert result["coverage"]["license_candidates"] == 1
+        scoped = scan(root, ["base"])
+        assert scoped["scopes"] == ["base"]
+        assert scoped["coverage"]["files_seen"] == 2
+        assert all(row["path"].startswith("base/") for row in scoped["source_inventory"])
+        for invalid in (["../escape"], ["base", "base/sample.cc"], ["." , "base"]):
+            try:
+                scan(root, invalid)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"invalid scopes accepted: {invalid}")
     print("inventory self-test: PASS")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, help="Root of a completed Chromium checkout")
+    parser.add_argument("--scope", action="append",
+                        help="Optional repository-relative directory/file scope; repeat for non-overlapping chunks")
     parser.add_argument("--out", type=Path, default=Path("ruthenium-audit"))
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
@@ -272,7 +322,7 @@ def main() -> int:
     if args.root is None:
         parser.error("--root is required unless --self-test is used")
 
-    data = scan(args.root)
+    data = scan(args.root, args.scope)
     write_outputs(data, args.out)
     print(f"Inventory written to {args.out.resolve()}")
     print(json.dumps(data["coverage"], indent=2))

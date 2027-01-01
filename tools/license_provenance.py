@@ -36,27 +36,62 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def walk_files(root: Path):
-    for current, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith(".venv"))
-        base = Path(current)
-        for name in sorted(names):
-            path = base / name
-            if path.is_symlink() or not path.is_file():
-                continue
-            yield path
+def normalize_scopes(root: Path, scopes: list[str] | None) -> list[str]:
+    if not scopes:
+        return ["."]
+    normalized = []
+    for raw in scopes:
+        if not raw or raw in (".", "./"):
+            normalized.append(".")
+            continue
+        candidate = Path(raw)
+        if candidate.is_absolute():
+            raise ValueError(f"Scope must be repository-relative: {raw}")
+        resolved = (root / candidate).resolve()
+        try:
+            rel = resolved.relative_to(root).as_posix()
+        except ValueError as exc:
+            raise ValueError(f"Scope escapes root: {raw}") from exc
+        if not resolved.exists():
+            raise ValueError(f"Scope does not exist: {raw}")
+        normalized.append(rel)
+    normalized = sorted(set(normalized))
+    for index, first in enumerate(normalized):
+        for second in normalized[index + 1:]:
+            if first == "." or second == "." or first == second \
+                    or second.startswith(first + "/") or first.startswith(second + "/"):
+                raise ValueError(f"Overlapping scopes: {first!r} and {second!r}")
+    return normalized
 
 
-def scan(root: Path) -> dict[str, Any]:
+def walk_files(root: Path, scopes: list[str] | None = None):
+    for scope in normalize_scopes(root, scopes):
+        target = root if scope == "." else root / scope
+        if target.is_file():
+            if not target.is_symlink():
+                yield target
+            continue
+        for current, dirs, names in os.walk(target):
+            dirs[:] = sorted(d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith(".venv"))
+            base = Path(current)
+            for name in sorted(names):
+                path = base / name
+                if path.is_symlink() or not path.is_file():
+                    continue
+                yield path
+
+
+def scan(root: Path, scopes: list[str] | None = None) -> dict[str, Any]:
     root = root.expanduser().resolve()
     if not root.is_dir():
         raise ValueError(f"Source root does not exist: {root}")
+    normalized_scopes = normalize_scopes(root, scopes)
     license_files = []
     manifests = []
     spdx_files = []
     copyright_files = []
     unreadable = []
-    for path in walk_files(root):
+    for path in walk_files(root, normalized_scopes):
         rel = path.relative_to(root).as_posix()
         name = path.name
         is_license = bool(LICENSE_NAME.match(name))
@@ -92,6 +127,7 @@ def scan(root: Path) -> dict[str, Any]:
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source_root": str(root),
+        "scopes": normalized_scopes,
         "counts": {
             "license_file_candidates": len(license_files),
             "dependency_manifest_candidates": len(manifests),
@@ -111,6 +147,7 @@ def scan(root: Path) -> dict[str, Any]:
             "Hashes identify the scanned bytes but do not establish origin, authorship, integrity, or legal status.",
             "Dependency manifests are candidates; transitive dependencies and vendored code require separate provenance resolution.",
             "No legal conclusion, license approval, or redistribution permission is inferred.",
+            "Scoped runs cover only the supplied repository-relative scopes; unscanned paths are not proven absent.",
         ],
     }
 
@@ -170,12 +207,18 @@ def self_test() -> None:
         write_report(report, out)
         assert (out / "license_provenance.json").is_file()
         assert (out / "license_provenance.md").is_file()
+        scoped = scan(root, ["src"])
+        assert scoped["scopes"] == ["src"]
+        assert scoped["counts"]["license_file_candidates"] == 0
+        assert scoped["spdx_identifier_files"][0]["path"] == "src/main.rs"
     print("license provenance self-test: PASS")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, help="Source checkout root")
+    parser.add_argument("--scope", action="append",
+                        help="Optional repository-relative directory/file scope; repeat for non-overlapping chunks")
     parser.add_argument("--output", type=Path, default=Path("ruthenium-license-audit"))
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
@@ -184,7 +227,7 @@ def main() -> int:
         return 0
     if args.root is None:
         parser.error("--root is required unless --self-test is used")
-    report = scan(args.root)
+    report = scan(args.root, args.scope)
     write_report(report, args.output)
     print(json.dumps(report["counts"], indent=2))
     return 0

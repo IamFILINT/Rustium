@@ -27,18 +27,45 @@ def digest(path):
         for chunk in iter(lambda: f.read(1024 * 1024), b""): h.update(chunk)
     return h.hexdigest()
 
-def walk(root):
-    for current, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith(".venv"))
-        for name in sorted(names):
-            p = Path(current) / name
-            if not p.is_symlink() and p.is_file(): yield p
+def normalize_scopes(root, scopes):
+    if not scopes: return ["."]
+    normalized = []
+    for raw in scopes:
+        if not raw or raw in (".", "./"):
+            normalized.append("."); continue
+        candidate = Path(raw)
+        if candidate.is_absolute(): raise ValueError(f"Scope must be repository-relative: {raw}")
+        resolved = (root / candidate).resolve()
+        try: rel = resolved.relative_to(root).as_posix()
+        except ValueError as exc: raise ValueError(f"Scope escapes root: {raw}") from exc
+        if not resolved.exists(): raise ValueError(f"Scope does not exist: {raw}")
+        normalized.append(rel)
+    normalized = sorted(set(normalized))
+    for index, first in enumerate(normalized):
+        for second in normalized[index + 1:]:
+            if first == "." or second == "." or first == second \
+                    or second.startswith(first + "/") or first.startswith(second + "/"):
+                raise ValueError(f"Overlapping scopes: {first!r} and {second!r}")
+    return normalized
 
-def scan(root):
+def walk(root, scopes=None):
+    for scope in normalize_scopes(root, scopes):
+        target = root if scope == "." else root / scope
+        if target.is_file():
+            if not target.is_symlink(): yield target
+            continue
+        for current, dirs, names in os.walk(target):
+            dirs[:] = sorted(d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith(".venv"))
+            for name in sorted(names):
+                p = Path(current) / name
+                if not p.is_symlink() and p.is_file(): yield p
+
+def scan(root, scopes=None):
     root = root.resolve()
     if not root.is_dir(): raise ValueError(f"Not a directory: {root}")
+    normalized_scopes = normalize_scopes(root, scopes)
     controls, cipd, vendors, submodules, signals, errors = [], [], {}, [], [], []
-    for path in walk(root):
+    for path in walk(root, normalized_scopes):
         rel, name = path.relative_to(root).as_posix(), path.name
         if name in CONTROL_NAMES or name.endswith(".gclient"):
             try: controls.append({"path": rel, "bytes": path.stat().st_size, "sha256": digest(path)})
@@ -77,6 +104,7 @@ def scan(root):
     counts = Counter(x["kind"] for x in signals)
     return {
         "schema_version": 1, "generated_at": datetime.now(timezone.utc).isoformat(), "root": str(root),
+        "scopes": normalized_scopes,
         "counts": {
             "control_files": len(controls), "cipd_manifest_candidates": len(cipd),
             "git_submodule_declarations": len(submodules), "third_party_roots": len(vendor_rows),
@@ -94,6 +122,7 @@ def scan(root):
             "A manifest filename does not prove that it is active in the selected build.",
             "Third-party metadata presence does not establish complete provenance or license compliance.",
             "Git submodule declarations do not include all DEPS-managed or non-Git dependencies.",
+            "Scoped runs cover only the supplied repository-relative scopes; unscanned paths are not proven absent.",
         ],
     }
 
@@ -115,15 +144,21 @@ def self_test():
         assert report["third_party_roots"][0]["has_readme_chromium"]
         assert report["third_party_roots"][0]["has_license_signal"]
         assert report["counts"]["line_signals"] >= 4
+        scoped = scan(root, ["third_party"])
+        assert scoped["scopes"] == ["third_party"]
+        assert scoped["counts"]["control_files"] == 0
+        assert scoped["third_party_roots"][0]["directory"] == "third_party/sample"
     print("checkout inputs self-test: PASS")
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path); p.add_argument("--output", type=Path, default=Path("ruthenium-checkout-inputs"))
+    p.add_argument("--scope", action="append",
+                   help="Optional repository-relative directory/file scope; repeat for non-overlapping chunks")
     p.add_argument("--self-test", action="store_true"); a = p.parse_args()
     if a.self_test: self_test(); return 0
     if a.root is None: p.error("--root is required unless --self-test is used")
-    report = scan(a.root); a.output.mkdir(parents=True, exist_ok=True)
+    report = scan(a.root, a.scope); a.output.mkdir(parents=True, exist_ok=True)
     (a.output / "checkout_inputs.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     lines = ["# Non-Git Checkout Input Inventory", "", f"Generated: {report['generated_at']}", "",
              f"- Control files: **{report['counts']['control_files']}**",

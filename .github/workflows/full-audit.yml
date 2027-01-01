@@ -16,7 +16,7 @@ jobs:
     runs-on: [self-hosted, linux, x64, large-disk]
     timeout-minutes: 1440
     steps:
-      - name: Checkout Ruthenium tooling
+      - name: Checkout Rustium audit tooling
         uses: actions/checkout@v4
 
       - name: Install depot_tools
@@ -26,7 +26,7 @@ jobs:
           git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git "$RUNNER_TEMP/depot_tools"
           echo "$RUNNER_TEMP/depot_tools" >> "$GITHUB_PATH"
 
-      - name: Fetch Chromium
+      - name: Fetch and pin Chromium
         shell: bash
         run: |
           set -euo pipefail
@@ -38,22 +38,102 @@ jobs:
           git checkout --detach FETCH_HEAD
           gclient sync -D --nohooks
           git rev-parse HEAD | tee "$GITHUB_WORKSPACE/chromium-revision.txt"
+          git status --short
           gclient revinfo -a > "$GITHUB_WORKSPACE/gclient-revinfo.txt"
 
-      - name: Run first-pass inventory
+      - name: Record checkout identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/chromium-checkout"
+          printf 'Chromium revision: ' > "$RUNNER_TEMP/rustium-audit/checkout-identity.txt"
+          git -C src rev-parse HEAD >> "$RUNNER_TEMP/rustium-audit/checkout-identity.txt"
+          printf 'gclient root: %s\n' "$PWD" >> "$RUNNER_TEMP/rustium-audit/checkout-identity.txt"
+          printf 'audit started: %s\n' "$(date -u +%FT%TZ)" >> "$RUNNER_TEMP/rustium-audit/checkout-identity.txt"
+
+      - name: Run filesystem inventory
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/inventory.py \
             --root "$RUNNER_TEMP/chromium-checkout/src" \
-            --out "$RUNNER_TEMP/ruthenium-audit"
+            --out "$RUNNER_TEMP/rustium-audit/linux-x64/filesystem"
 
-      - name: Upload audit outputs
+      - name: Export effective DEPS closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/deps_audit.py \
+            --root "$RUNNER_TEMP/chromium-checkout" \
+            --include-all-os \
+            --output "$RUNNER_TEMP/rustium-audit/linux-x64"
+
+      - name: Generate and export Linux x64 GN graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/chromium-checkout/src"
+          gn gen out/rustium-linux-x64 --args='is_debug=false target_os="linux" target_cpu="x64"'
+          python3 "$GITHUB_WORKSPACE/tools/gn_graph.py" \
+            --out-dir out/rustium-linux-x64 \
+            --output "$RUNNER_TEMP/rustium-audit/linux-x64"
+
+      - name: Inventory checkout inputs and third-party license signals
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/checkout_inputs.py \
+            --root "$RUNNER_TEMP/chromium-checkout" \
+            --output "$RUNNER_TEMP/rustium-audit/checkout-inputs"
+          python3 tools/license_provenance.py \
+            --root "$RUNNER_TEMP/chromium-checkout/src" \
+            --output "$RUNNER_TEMP/rustium-audit/license-provenance"
+
+      - name: Inventory tests and correlate M0 evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_infrastructure.py \
+            --root "$RUNNER_TEMP/chromium-checkout/src" \
+            --gn-export "linux-x64=$RUNNER_TEMP/rustium-audit/linux-x64" \
+            --output "$RUNNER_TEMP/rustium-audit/test-infrastructure"
+          python3 tools/evidence_correlator.py \
+            --checkout-inputs "$RUNNER_TEMP/rustium-audit/checkout-inputs/checkout_inputs.json" \
+            --license-provenance "$RUNNER_TEMP/rustium-audit/license-provenance/license_provenance.json" \
+            --export "linux-x64=$RUNNER_TEMP/rustium-audit/linux-x64" \
+            --output "$RUNNER_TEMP/rustium-audit/evidence-correlation"
+          python3 tools/dependency_graph.py \
+            --config "linux-x64=$RUNNER_TEMP/rustium-audit/linux-x64" \
+            --output "$RUNNER_TEMP/rustium-audit/dependency-graph"
+
+      - name: Write audit scope and limitations
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/rustium-audit/AUDIT_SCOPE.md" <<'EOF'
+          # Rustium M0 audit scope
+
+          This run records the pinned Chromium checkout and performs a first real
+          source-tree inventory, gclient revision export (including declared
+          all-OS dependencies), one evaluated Linux x64 GN configuration,
+          test-infrastructure candidate inventory, third-party/license signal
+          inventory, non-Git checkout-input inventory, and candidate evidence
+          correlation.
+
+          This run does not claim M0 completion. Windows, macOS, Android and
+          additional CPU/toolchain GN configurations remain to be exported and
+          compared. Generated-code ownership, hook/CIPD resolution, semantic
+          GN-to-checkout dependency bindings, human license review, dependency
+          dispositions, and unresolved migration blockers still require review.
+          No Chromium targets or tests are built or executed by this workflow.
+          EOF
+
+      - name: Upload M0 audit outputs
         uses: actions/upload-artifact@v4
         with:
-          name: ruthenium-m0-source-audit
+          name: rustium-m0-audit
           path: |
-            ${{ runner.temp }}/ruthenium-audit/
+            ${{ runner.temp }}/rustium-audit/
             chromium-revision.txt
             gclient-revinfo.txt
           if-no-files-found: error

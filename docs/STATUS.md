@@ -2,7 +2,9 @@
 
 Last updated: 2027-01-01
 
-Latest confirmed tooling validation: [Run #114](https://github.com/IamFILINT/Rustium/actions/runs/53133780045) completed successfully. Python compilation and all twelve self-tests passed, including dependency resolution and its cross-configuration root-presence checks. The full-audit workflow now pins the requested Chromium SHA across `gclient sync`, verifies that the checked-out SHA did not change, and accepts only an exact 40-character commit SHA (rather than interpolating an unrestricted ref into the shell). The full-audit workflow itself has not yet run on the required self-hosted runner.
+Latest confirmed CI tooling validation: [Run #114](https://github.com/IamFILINT/Rustium/actions/runs/53133780045) completed successfully. Python compilation and all twelve self-tests passed, including dependency resolution and its cross-configuration root-presence checks.
+
+Local validation (2027-01-01): the generated-code provenance extension to `tools/gn_graph.py` passed `python3 -m py_compile tools/*.py` and all twelve `--self-test` runs. This validates fixtures only; real Chromium exports remain pending. The full-audit workflow now pins the requested Chromium SHA across `gclient sync`, verifies that the checked-out SHA did not change, and accepts only an exact 40-character commit SHA (rather than interpolating an unrestricted ref into the shell). The full-audit workflow itself has not yet run on the required self-hosted runner.
 
 ## Repository bootstrap
 
@@ -22,6 +24,7 @@ Latest confirmed tooling validation: [Run #114](https://github.com/IamFILINT/Rus
 - [x] GN-root dependency resolution and shortest evidence-path exporter added
 - [x] Documentation and fixture self-tests added for the tooling above
 - [x] Full-audit workflow expanded to run the existing M0 passes against a pinned checkout and one evaluated Linux x64 GN configuration
+- [x] Generated-code provenance and output-ownership mapping added to `gn_graph.py` with fixture coverage
 
 ## M0 execution status
 
@@ -31,7 +34,7 @@ Latest confirmed tooling validation: [Run #114](https://github.com/IamFILINT/Rus
 | Filesystem inventory | Tool ready, real run pending | Requires completed gclient checkout |
 | Recursive DEPS closure | Exporter implemented, real run pending | Platform-specific conditions still need review |
 | GN target graph | Exporter implemented, real exports pending | Requires generated GN output directories for intended configurations |
-| Generated-code provenance | Partial | Generator actions expose scripts, inputs, outputs, and deps; imported generator modules and output ownership remain open |
+| Generated-code provenance | Partial | `generated_code_provenance.json` now maps declared generator commands, inputs, outputs, unique/ambiguous output ownership, script SHA-256, and static import candidates when `--source-root` is supplied; real exports and source review remain pending |
 | Platform matrix | Analyzer implemented, real comparison pending | Fixture CI passed; no real platform coverage is claimed |
 | Test infrastructure | Tool implemented, real inventory pending | Candidate inventory only; no Chromium tests executed |
 | License and provenance | Signal scanner implemented, real audit pending | No legal review or compatibility approval |

@@ -19,7 +19,7 @@ It is not a Rust wrapper around Chromium, a C++ port with Rust bindings, or a co
 
 **M0 — source and dependency audit tooling.** Rustium now includes filesystem inventory, evaluated GN graph export, gclient revision export, generator-action extraction, platform comparison, test-infrastructure and license/provenance inventories, native dependency disposition validation, unified GN/gclient graph construction, evidence coverage analysis, non-Git checkout input inventory, candidate-only evidence correlation, and GN-root dependency reachability analysis.
 
-The latest tooling addition, `tools/dependency_resolution.py`, traces GN target dependency paths to checkout dependencies only when explicit evidence-backed bindings exist in the unified graph. Unbound dependencies remain unresolved.
+`tools/gn_graph.py` now also emits `generated_code_provenance.json`, mapping declared generator commands, inputs, outputs, output ownership, script hashes, and static imported-module candidates when `--source-root` is supplied. `tools/dependency_resolution.py` traces GN target dependency paths to checkout dependencies only when explicit evidence-backed bindings exist in the unified graph. Unbound dependencies remain unresolved.
 
 A complete Chromium checkout has not yet been scanned, and real per-platform GN/DEPS exports have not yet been produced. The tools are fixture-tested; they are not evidence that Chromium has been fully audited. No source migration is claimed.
 
@@ -47,7 +47,7 @@ A complete Chromium checkout has not yet been scanned, and real per-platform GN/
 
 ```bash
 python3 tools/inventory.py --root /path/to/chromium/src --out /audit/filesystem
-python3 tools/gn_graph.py --out-dir /path/to/chromium/src/out/Default --output /audit/linux-x64
+python3 tools/gn_graph.py --out-dir /path/to/chromium/src/out/Default --source-root /path/to/chromium/src --output /audit/linux-x64
 python3 tools/deps_audit.py --root /path/to/chromium-checkout --output /audit/linux-x64 --include-all-os
 ```
 

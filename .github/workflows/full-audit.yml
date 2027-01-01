@@ -92,6 +92,7 @@ jobs:
           python3 "$GITHUB_WORKSPACE/tools/gn_graph.py" \
             --gn "$GN" \
             --out-dir out/rustium-linux-x64 \
+            --source-root "$RUNNER_TEMP/chromium-checkout/src" \
             --output "$RUNNER_TEMP/rustium-audit/linux-x64"
 
       - name: Inventory checkout inputs and third-party license signals
@@ -133,12 +134,14 @@ jobs:
           source-tree inventory, gclient revision export (including declared
           all-OS dependencies), one evaluated Linux x64 GN configuration,
           test-infrastructure candidate inventory, third-party/license signal
-          inventory, non-Git checkout-input inventory, and candidate evidence
-          correlation.
+          inventory, non-Git checkout-input inventory, generated-code provenance
+          and output ownership mapping from GN action metadata, and candidate
+          evidence correlation.
 
           This run does not claim M0 completion. Windows, macOS, Android and
           additional CPU/toolchain GN configurations remain to be exported and
-          compared. Generated-code ownership, hook/CIPD resolution, semantic
+          compared. Static imported-module candidates and generated-code ownership
+          still require source review; hook/CIPD resolution, semantic
           GN-to-checkout dependency bindings, human license review, dependency
           dispositions, and unresolved migration blockers still require review.
           No Chromium targets or tests are built or executed by this workflow.

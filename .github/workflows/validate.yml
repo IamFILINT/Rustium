@@ -40,3 +40,5 @@ jobs:
         run: python tools/dependency_coverage.py --self-test
       - name: Run non-Git checkout input inventory self-test
         run: python tools/checkout_inputs.py --self-test
+      - name: Run M0 evidence correlation self-test
+        run: python tools/evidence_correlator.py --self-test

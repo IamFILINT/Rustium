@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest confirmed tooling validation: [Run #111](https://github.com/IamFILINT/Rustium/actions/runs/53132955471) completed successfully on the current main commit. Python compilation and all twelve self-tests passed, including dependency resolution and its cross-configuration root-presence checks. The preceding [Run #110](https://github.com/IamFILINT/Rustium/actions/runs/53132938310) also passed. The full-audit workflow was subsequently expanded in commits `cebcbf1` and `a180bb9`; that workflow update has not yet been executed on the required self-hosted runner.
+Latest confirmed tooling validation: [Run #113](https://github.com/IamFILINT/Rustium/actions/runs/53133329702) completed successfully. Python compilation and all twelve self-tests passed, including dependency resolution and its cross-configuration root-presence checks. Run #114, which validates the audit revision input safely, is queued at the time of this update. The full-audit workflow now pins the requested Chromium SHA across `gclient sync`, verifies that the checked-out SHA did not change, and accepts only an exact 40-character commit SHA (rather than interpolating an unrestricted ref into the shell). The full-audit workflow itself has not yet run on the required self-hosted runner.
 
 ## Repository bootstrap
 
@@ -52,6 +52,6 @@ The dependency-resolution fixture suite passed in [Run #106](https://github.com/
 
 The manual workflow now runs the existing inventory passes against a pinned Chromium checkout: filesystem inventory, declared/actual and all-OS gclient revision exports, Linux x64 GN generation and graph export, checkout-input and license/provenance signals, test-infrastructure candidates, evidence correlation, and the unified GN/gclient graph. It explicitly records that this is a first real baseline, not M0 completion. No new audit script was introduced for this workflow expansion.
 
-The workflow has not yet been run after this change. Its first execution still requires a user-managed self-hosted Linux x64 runner with the `large-disk` label and sufficient disk, memory, CPU, and network capacity.
+The workflow has not yet been run against Chromium. Its first execution still requires a user-managed self-hosted Linux x64 runner with the `large-disk` label and sufficient disk, memory, CPU, and network capacity. The revision input is restricted to a full commit SHA and the post-sync checkout is checked against that SHA.
 
 No real Chromium graph/dependency exports, complete source audit, source migration, or Rust browser implementation are claimed at this stage.

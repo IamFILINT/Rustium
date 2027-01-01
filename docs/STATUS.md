@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest confirmed tooling validation: [Run #106](https://github.com/IamFILINT/Rustium/actions/runs/53132083675) completed successfully. Python compilation and all eleven self-tests passed, including dependency resolution and its cross-configuration root-presence checks.
+Latest confirmed tooling validation: [Run #106](https://github.com/IamFILINT/Rustium/actions/runs/53132083675) completed successfully. Python compilation and all eleven self-tests passed, including dependency resolution and its cross-configuration root-presence checks. The full-audit workflow was subsequently expanded in commits `cebcbf1` and `a180bb9`; that workflow update has not yet been executed on the required self-hosted runner.
 
 ## Repository bootstrap
 
@@ -21,6 +21,7 @@ Latest confirmed tooling validation: [Run #106](https://github.com/IamFILINT/Rus
 - [x] M0 evidence correlation candidate generator added
 - [x] GN-root dependency resolution and shortest evidence-path exporter added
 - [x] Documentation and fixture self-tests added for the tooling above
+- [x] Full-audit workflow expanded to run the existing M0 passes against a pinned checkout and one evaluated Linux x64 GN configuration
 
 ## M0 execution status
 
@@ -47,8 +48,10 @@ The dependency-resolution fixture suite passed in [Run #106](https://github.com/
 
 `tools/dependency_resolution.py` traverses GN dependency edges separately for each exported configuration, then follows only explicit `consumes-checkout-dependency` bindings. It reports root-target closures, dependency consumer mappings, and shortest witness paths. Unbound checkout dependencies remain unresolved rather than being treated as unused. See [DEPENDENCY_RESOLUTION.md](DEPENDENCY_RESOLUTION.md).
 
-## Execution blocker
+## Full-audit workflow readiness
 
-A complete Chromium checkout is too large to assume a standard GitHub-hosted runner can handle. The manual full-checkout workflow requires a user-managed self-hosted Linux x64 runner with the `large-disk` label and sufficient disk, memory, CPU, and network capacity.
+The manual workflow now runs the existing inventory passes against a pinned Chromium checkout: filesystem inventory, declared/actual and all-OS gclient revision exports, Linux x64 GN generation and graph export, checkout-input and license/provenance signals, test-infrastructure candidates, evidence correlation, and the unified GN/gclient graph. It explicitly records that this is a first real baseline, not M0 completion. No new audit script was introduced for this workflow expansion.
+
+The workflow has not yet been run after this change. Its first execution still requires a user-managed self-hosted Linux x64 runner with the `large-disk` label and sufficient disk, memory, CPU, and network capacity.
 
 No real Chromium graph/dependency exports, complete source audit, source migration, or Rust browser implementation are claimed at this stage.

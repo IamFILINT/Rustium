@@ -51,7 +51,8 @@ def correlate(checkout: dict, licenses: dict, exports: list[tuple[str,dict]]) ->
             "third_party_metadata_candidates":[x.get("directory") for x in vend],
             "license_file_candidates":[x.get("path") for x in lic],
             "manifest_candidates":[x.get("path") for x in man],
-            "review_state":"candidate-only",\n            "revision_status":"mismatch" if revision_differences else "no-mismatch-observed",
+            "review_state":"candidate-only",
+            "revision_status":"mismatch" if revision_differences else "no-mismatch-observed",
             "notes":["Path overlap is a discovery hint, not proof that metadata applies to this exact dependency or revision."]
         }})
     hook_rows=[{"file":s.get("file"),"line":s.get("line"),"text":s.get("text"),

@@ -30,6 +30,7 @@ Omit `--root` to analyze every GN target present in the graph. Repeat `--root` t
 - External checkout dependencies are included only through explicit `consumes-checkout-dependency` edges.
 - The evidence path is a shortest GN dependency path followed by the explicit checkout binding.
 - Configurations are evaluated separately; a dependency is not assumed to exist in a configuration where it has no exported binding.
+- Root targets are included only in configurations where the GN export records that target as observed. Minimal fixture graphs without per-target observations retain the supplied root for each listed configuration.
 - Unbound checkout dependencies remain unresolved. They are not classified as unused.
 
 ## Limitations

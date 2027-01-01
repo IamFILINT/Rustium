@@ -14,7 +14,7 @@ Latest fully successful tooling validation: [Run #31](https://github.com/IamFILI
 - [x] Cross-configuration platform matrix analyzer added
 - [x] Test-infrastructure inventory tool added; fixture expectation corrected
 - [x] License/provenance signal inventory tool added
-- [x] Documentation for inventory, GN, DEPS, platform matrix, tests, and license/provenance added
+- [x] Documentation for inventory, GN, DEPS, platform matrix, tests, license/provenance, and dependency disposition added
 - [x] Hosted-runner validation workflow extended to cover all tools
 - [x] Manual self-hosted full-checkout audit workflow added
 
@@ -47,4 +47,7 @@ This is evidence collection only. SPDX text is not validated, license compatibil
 A complete Chromium checkout is too large to assume a standard GitHub-hosted runner can handle. The manual full-checkout workflow requires a user-managed self-hosted Linux x64 runner with the `large-disk` label and sufficient disk, memory, CPU, and network capacity.
 
 No real Chromium graph/dependency exports, complete source audit, source migration, or Rust browser implementation are claimed at this stage.
-\n## Native dependency disposition\n\n`tools/dependency_disposition.py` validates a human-authored register and emits JSON/Markdown reports. It enforces decision-specific evidence fields and requires a named reviewer plus timestamp for accepted decisions. It does not discover dependencies or make decisions. See [NATIVE_DEPENDENCY_DISPOSITION.md](NATIVE_DEPENDENCY_DISPOSITION.md).\n
+
+## Native dependency disposition
+
+`tools/dependency_disposition.py` validates a human-authored register and emits JSON/Markdown reports. It enforces decision-specific evidence fields and requires a named reviewer plus timestamp for accepted decisions. It does not discover dependencies or make decisions. See [NATIVE_DEPENDENCY_DISPOSITION.md](NATIVE_DEPENDENCY_DISPOSITION.md).

@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python tooling
-        run: python -m py_compile tools/inventory.py tools/gn_graph.py tools/deps_audit.py tools/platform_matrix.py tools/test_infrastructure.py tools/license_provenance.py
+        run: python -m py_compile tools/inventory.py tools/gn_graph.py tools/deps_audit.py tools/platform_matrix.py tools/test_infrastructure.py tools/license_provenance.py tools/dependency_disposition.py
       - name: Run inventory self-test
         run: python tools/inventory.py --self-test
       - name: Run GN graph exporter self-test
@@ -32,3 +32,5 @@ jobs:
         run: python tools/test_infrastructure.py --self-test
       - name: Run license provenance self-test
         run: python tools/license_provenance.py --self-test
+      - name: Run dependency disposition self-test
+        run: python tools/dependency_disposition.py --self-test

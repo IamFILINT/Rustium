@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest confirmed tooling validation: [Run #94](https://github.com/IamFILINT/Rustium/actions/runs/53131843625) completed successfully. Python compilation and all ten self-tests in that workflow passed, including evidence correlation.
+Latest confirmed tooling validation: [Run #106](https://github.com/IamFILINT/Rustium/actions/runs/53132083675) completed successfully. Python compilation and all eleven self-tests passed, including dependency resolution and its cross-configuration root-presence checks.
 
 ## Repository bootstrap
 
@@ -42,7 +42,7 @@ Latest confirmed tooling validation: [Run #94](https://github.com/IamFILINT/Rust
 
 ## Dependency resolution
 
-The fixture suite passed in [Run #100](https://github.com/IamFILINT/Rustium/actions/runs/53132005013), including Python compilation and the dependency-resolution self-test.
+The dependency-resolution fixture suite passed in [Run #106](https://github.com/IamFILINT/Rustium/actions/runs/53132083675), including a regression check that excludes GN roots from configurations where they were not observed.
 
 
 `tools/dependency_resolution.py` traverses GN dependency edges separately for each exported configuration, then follows only explicit `consumes-checkout-dependency` bindings. It reports root-target closures, dependency consumer mappings, and shortest witness paths. Unbound checkout dependencies remain unresolved rather than being treated as unused. See [DEPENDENCY_RESOLUTION.md](DEPENDENCY_RESOLUTION.md).

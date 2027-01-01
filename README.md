@@ -17,7 +17,7 @@ It is not a Rust wrapper around Chromium, a C++ port with Rust bindings, or a co
 
 ## Current status
 
-**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, cross-configuration platform comparison, test-infrastructure candidate inventory, and license/provenance signal inventory.
+**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, cross-configuration platform comparison, test-infrastructure candidate inventory, license/provenance signal inventory, and a human-reviewed native dependency disposition register validator.
 
 A complete Chromium checkout has not yet been scanned, and real per-platform GN/DEPS exports have not yet been produced. The tools are fixture-tested; they are not evidence that Chromium has been fully audited. No source migration is claimed.
 
@@ -31,6 +31,7 @@ A complete Chromium checkout has not yet been scanned, and real per-platform GN/
 - [Platform matrix analyzer](docs/PLATFORM_MATRIX.md)
 - [Test infrastructure inventory](docs/TEST_INFRASTRUCTURE.md)
 - [License and provenance inventory](docs/LICENSE_PROVENANCE.md)
+- [Native dependency disposition](docs/NATIVE_DEPENDENCY_DISPOSITION.md)
 - [Build and CI strategy](docs/BUILD_AND_CI.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Current status](docs/STATUS.md)
@@ -67,6 +68,14 @@ Inventory license and provenance signals:
 python3 tools/license_provenance.py \
   --root /path/to/chromium/src \
   --output /audit/license-provenance
+```
+
+Validate a human-authored native dependency disposition register:
+
+```bash
+python3 tools/dependency_disposition.py \\
+  --input /audit/native-dependency-dispositions.json \\
+  --output /audit/dependency-disposition
 ```
 
 Each tool has a fixture-based self-test using `--self-test`. The dependency-disposition validator checks a human-authored decision register; it does not automatically decide whether a dependency should be retained, replaced, rewritten, or excluded. These tools produce evidence and candidate lists, not claims of complete coverage, successful builds, or legal approval.

@@ -1,0 +1,60 @@
+name: Full Chromium source audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      chromium_revision:
+        description: "Chromium commit or ref to audit"
+        required: true
+        default: "3a1d5c4a15590b3306bb3d9fd84f066c29d38e44"
+
+permissions:
+  contents: read
+
+jobs:
+  full-source-audit:
+    runs-on: [self-hosted, linux, x64, large-disk]
+    timeout-minutes: 1440
+    steps:
+      - name: Checkout Ruthenium tooling
+        uses: actions/checkout@v4
+
+      - name: Install depot_tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git "$RUNNER_TEMP/depot_tools"
+          echo "$RUNNER_TEMP/depot_tools" >> "$GITHUB_PATH"
+
+      - name: Fetch Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chromium-checkout"
+          cd "$RUNNER_TEMP/chromium-checkout"
+          fetch --nohooks chromium
+          cd src
+          git fetch origin "${{ inputs.chromium_revision }}"
+          git checkout --detach FETCH_HEAD
+          gclient sync -D --nohooks
+          git rev-parse HEAD | tee "$GITHUB_WORKSPACE/chromium-revision.txt"
+          gclient revinfo -a > "$GITHUB_WORKSPACE/gclient-revinfo.txt"
+
+      - name: Run first-pass inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/inventory.py \
+            --root "$RUNNER_TEMP/chromium-checkout/src" \
+            --out "$RUNNER_TEMP/ruthenium-audit"
+
+      - name: Upload audit outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruthenium-m0-source-audit
+          path: |
+            ${{ runner.temp }}/ruthenium-audit/
+            chromium-revision.txt
+            gclient-revinfo.txt
+          if-no-files-found: error
+          retention-days: 30

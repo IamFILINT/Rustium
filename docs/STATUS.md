@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest tooling CI: [Run #22 — success](https://github.com/IamFILINT/Ruthenium/actions/runs/53129399335). Python compilation and all three fixture tests passed.
+Latest tooling CI: [Run #27 — success](https://github.com/IamFILINT/Ruthenium/actions/runs/53129480276). Python compilation and all three fixture tests passed.
 
 ## Repository bootstrap
 
@@ -38,4 +38,4 @@ Latest tooling CI: [Run #22 — success](https://github.com/IamFILINT/Ruthenium/
 
 The complete Chromium checkout is too large to assume a standard GitHub-hosted runner can handle. The full audit workflow requires a self-hosted Linux x64 runner carrying the `large-disk` label and sufficient disk, memory, CPU, and network capacity.
 
-The GN and DEPS exporters have fixture-based self-tests wired into CI. Latest validation run #22 passed all three tools; real Chromium graph/dependency exports have not yet been produced. No full Chromium source audit, source migration, or Rust browser implementation is claimed at this stage.
+The GN and DEPS exporters have fixture-based self-tests wired into CI. Latest validation run #27 passed all three tools, including GN action-level generator extraction; real Chromium graph/dependency exports have not yet been produced. No full Chromium source audit, source migration, or Rust browser implementation is claimed at this stage.

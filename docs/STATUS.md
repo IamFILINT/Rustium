@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest tooling validation: [Run #74](https://github.com/IamFILINT/Rustium/actions/runs/53130945987) completed successfully. Python compilation and all ten audit-tool self-tests passed, including the non-Git checkout input inventory.
+Latest confirmed tooling validation: [Run #87](https://github.com/IamFILINT/Rustium/actions/runs/53131258059) completed successfully for the eleven-tool set present in that commit. A subsequent revision-detection update is awaiting its own CI result.
 
 ## Repository bootstrap
 
@@ -24,6 +24,7 @@ Latest tooling validation: [Run #74](https://github.com/IamFILINT/Rustium/action
 ## M0 execution status
 
 - [x] M0 evidence correlation candidate generator added and included in hosted CI; it correlates exported revisions, third-party/license/manifest path candidates, hook/CIPD signals, and literal GN path-overlap candidates without asserting unverified relationships.
+- [x] Evidence correlator extended to normalize GN absolute-style source paths and explicitly report declared-versus-actual revision mismatches; updated fixture coverage is pending CI.
 
 
 | Audit area | Status | Notes |

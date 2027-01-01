@@ -69,7 +69,7 @@ python3 tools/license_provenance.py \
   --output /audit/license-provenance
 ```
 
-Each tool has a fixture-based self-test using `--self-test`. These tools produce evidence and candidate lists, not claims of complete coverage, successful builds, or legal approval.
+Each tool has a fixture-based self-test using `--self-test`. The dependency-disposition validator checks a human-authored decision register; it does not automatically decide whether a dependency should be retained, replaced, rewritten, or excluded. These tools produce evidence and candidate lists, not claims of complete coverage, successful builds, or legal approval.
 
 ## CI
 

@@ -46,6 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/chromium-checkout"
+          mkdir -p "$RUNNER_TEMP/rustium-audit"
           printf 'Chromium revision: ' > "$RUNNER_TEMP/rustium-audit/checkout-identity.txt"
           git -C src rev-parse HEAD >> "$RUNNER_TEMP/rustium-audit/checkout-identity.txt"
           printf 'gclient root: %s\n' "$PWD" >> "$RUNNER_TEMP/rustium-audit/checkout-identity.txt"
@@ -73,8 +74,10 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/chromium-checkout/src"
-          gn gen out/rustium-linux-x64 --args='is_debug=false target_os="linux" target_cpu="x64"'
+          GN="$RUNNER_TEMP/chromium-checkout/src/buildtools/linux64/gn"
+          "$GN" gen out/rustium-linux-x64 --args='is_debug=false target_os="linux" target_cpu="x64"'
           python3 "$GITHUB_WORKSPACE/tools/gn_graph.py" \
+            --gn "$GN" \
             --out-dir out/rustium-linux-x64 \
             --output "$RUNNER_TEMP/rustium-audit/linux-x64"
 

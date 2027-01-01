@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "dependencies": [
+    {
+      "dependency_id": "checkout:src/third_party/replace-with-observed-path",
+      "source_provenance": {
+        "status": "missing",
+        "references": []
+      },
+      "revision": {
+        "status": "missing",
+        "references": []
+      },
+      "license": {
+        "status": "missing",
+        "references": []
+      },
+      "transitive_closure": {
+        "status": "missing",
+        "references": []
+      },
+      "consumer_mapping": {
+        "status": "missing",
+        "references": []
+      },
+      "disposition": {
+        "status": "missing",
+        "references": []
+      }
+    }
+  ]
+}

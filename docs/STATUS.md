@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest fully successful tooling validation: [Run #31](https://github.com/IamFILINT/Ruthenium/actions/runs/53129683006). The test-infrastructure tool exposed a fixture assertion error in Runs #36–#39; the assertion was corrected after inspecting the CI log. The license/provenance tool and corrected fixture are now included in the next validation run.
+Latest fully successful tooling validation: [Run #31](https://github.com/IamFILINT/Ruthenium/actions/runs/53129683006). Run [#46](https://github.com/IamFILINT/Ruthenium/actions/runs/53129967088) still failed because the test-infrastructure fixture contains three path/name candidates, not two; the corrected assertion is now committed and a fresh run is pending.
 
 ## Repository bootstrap
 
@@ -28,9 +28,9 @@ Latest fully successful tooling validation: [Run #31](https://github.com/IamFILI
 | GN target graph | Exporter implemented, real exports pending | Requires generated GN output directories for intended configurations |
 | Generated-code provenance | Partial | GN action-like targets expose scripts, inputs, outputs, and deps; imported generator modules and full output ownership remain open |
 | Platform matrix | Analyzer implemented, fixture CI passed | Real comparison pending; no platform coverage is claimed yet |
-| Test infrastructure | Tool implemented, CI correction pending | Fixture assertion corrected; no Chromium tests executed |
+| Test infrastructure | Tool implemented, CI rerun pending | Run #46 exposed the fixture's actual count of three path/name candidates; assertion corrected in a follow-up commit; no Chromium tests executed |
 | License and provenance | Signal scanner implemented, CI pending | SPDX text, license candidates, manifest hashes; no legal review or approval |
-| Native dependency dispositions | Not complete | Depends on full recursive dependency closure and human review |
+| Native dependency dispositions | Register validator implemented; real decisions pending | Validates human-authored keep/replace/rewrite/exclude/pending records; no Chromium dependency has been dispositioned yet |
 
 ## Test infrastructure inventory
 
@@ -47,3 +47,4 @@ This is evidence collection only. SPDX text is not validated, license compatibil
 A complete Chromium checkout is too large to assume a standard GitHub-hosted runner can handle. The manual full-checkout workflow requires a user-managed self-hosted Linux x64 runner with the `large-disk` label and sufficient disk, memory, CPU, and network capacity.
 
 No real Chromium graph/dependency exports, complete source audit, source migration, or Rust browser implementation are claimed at this stage.
+\n## Native dependency disposition\n\n`tools/dependency_disposition.py` validates a human-authored register and emits JSON/Markdown reports. It enforces decision-specific evidence fields and requires a named reviewer plus timestamp for accepted decisions. It does not discover dependencies or make decisions. See [NATIVE_DEPENDENCY_DISPOSITION.md](NATIVE_DEPENDENCY_DISPOSITION.md).\n

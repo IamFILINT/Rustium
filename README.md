@@ -17,9 +17,9 @@ It is not a Rust wrapper around Chromium, a C++ port with Rust bindings, or a co
 
 ## Current status
 
-**M0 — source and dependency inventory.** Project charter, architecture direction, roadmap, CI scaffolding, and a first-pass filesystem inventory tool are committed.
+**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, and a cross-configuration platform matrix analyzer.
 
-A complete Chromium checkout has not yet been scanned. The current scanner does not evaluate GN or resolve the full recursive DEPS closure. No source migration is claimed.
+A complete Chromium checkout has not yet been scanned, and real per-platform GN/DEPS exports have not yet been produced. The tooling is ready for fixture validation; it is not evidence that Chromium has been fully audited. No source migration is claimed.
 
 ## Documentation
 
@@ -28,51 +28,46 @@ A complete Chromium checkout has not yet been scanned. The current scanner does 
 - [M0 source audit](docs/M0_SOURCE_AUDIT.md)
 - [GN target graph export](docs/GN_GRAPH_EXPORT.md)
 - [Recursive DEPS audit](docs/DEPS_AUDIT.md)
+- [Platform matrix analyzer](docs/PLATFORM_MATRIX.md)
 - [Build and CI strategy](docs/BUILD_AND_CI.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Current status](docs/STATUS.md)
 
-## Inventory tool
+## Inventory and export tools
 
-Run against the root of a completed Chromium checkout:
-
-```bash
-python3 tools/inventory.py \
-  --root /path/to/chromium/src \
-  --out /path/to/ruthenium-audit
-```
-
-Run its fixture-based self-test:
+Run the filesystem inventory against a completed Chromium checkout:
 
 ```bash
+python3 tools/inventory.py --root /path/to/chromium/src --out /path/to/ruthenium-audit
 python3 tools/inventory.py --self-test
 ```
 
-The tool emits JSON inventories and a Markdown summary. It is a first-pass filesystem and metadata inventory, not a semantic dependency resolver or license certification.
-
-Export an evaluated GN graph from an already-generated Chromium output directory:
+Export an evaluated GN graph from an already-generated output directory:
 
 ```bash
-python3 tools/gn_graph.py \
-  --out-dir /path/to/chromium/src/out/Default \
-  --output /path/to/ruthenium-audit/linux-x64
+python3 tools/gn_graph.py --out-dir /path/to/chromium/src/out/Default --output /audit/linux-x64
 ```
 
-See [GN graph export instructions](docs/GN_GRAPH_EXPORT.md). Run once per platform/configuration.
-
-Resolve the effective gclient dependency closure and record actual revisions:
+Export the effective gclient dependency revisions:
 
 ```bash
-python3 tools/deps_audit.py \
-  --root /path/to/chromium-checkout \
-  --output /path/to/ruthenium-audit/deps \
-  --include-all-os
+python3 tools/deps_audit.py --root /path/to/chromium-checkout --output /audit/linux-x64 --include-all-os
 ```
 
-See [DEPS audit instructions](docs/DEPS_AUDIT.md).
+Compare two or more configuration exports:
+
+```bash
+python3 tools/platform_matrix.py \
+  --config linux-x64=/audit/linux-x64 \
+  --config mac-arm64=/audit/mac-arm64 \
+  --output /audit/platform-matrix
+```
+
+See the linked tool documentation for input formats, limitations, and interpretation rules. Run GN and DEPS exports for each configuration before comparing them; do not label a matrix complete unless the intended configuration coverage has actually been exported.
 
 ## CI
 
-- `.github/workflows/validate.yml` validates the inventory tooling on GitHub-hosted runners.
+- `.github/workflows/validate.yml` compiles the audit tools and runs their deterministic fixture self-tests on GitHub-hosted runners.
 - `.github/workflows/full-audit.yml` is a manual full-checkout workflow requiring a user-managed self-hosted Linux x64 runner labelled `large-disk`.
 
 The full checkout is intentionally not run on a standard hosted runner: Chromium's checkout/build footprint may exceed its disk, time, or network limits.

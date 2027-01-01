@@ -204,6 +204,15 @@ def build(config_specs: list[str], output: Path,
                 node["disposition"] = match.get("disposition")
                 node["review_status"] = match.get("review_status")
 
+    bound_checkout_ids = {
+        edge["target"] for edge in edges.values()
+        if edge["kind"] == "consumes-checkout-dependency"
+    }
+    checkout_ids = {
+        node_id for node_id, node in nodes.items()
+        if node["kind"] == "checkout-dependency"
+    }
+    unbound_checkout_dependencies = sorted(checkout_ids - bound_checkout_ids)
     edge_rows = list(edges.values())
     for row in edge_rows:
         row["configurations"].sort()
@@ -218,6 +227,9 @@ def build(config_specs: list[str], output: Path,
         "configurations": sorted(configs),
         "node_count": len(nodes),
         "edge_count": len(edge_rows),
+        "bound_checkout_dependency_count": len(bound_checkout_ids),
+        "unbound_checkout_dependency_count": len(unbound_checkout_dependencies),
+        "unbound_checkout_dependencies": unbound_checkout_dependencies,
         "node_counts_by_kind": dict(sorted(counts.items())),
         "edge_counts_by_kind": dict(sorted(edge_counts.items())),
         "nodes": sorted(nodes.values(), key=lambda row: row["id"]),
@@ -244,13 +256,20 @@ def build(config_specs: list[str], output: Path,
         f"Generated: {report['generated_at']}", "",
         f"- Configurations: {', '.join(report['configurations'])}",
         f"- Nodes: **{report['node_count']}**",
-        f"- Edges: **{report['edge_count']}**", "",
+        f"- Edges: **{report['edge_count']}**",
+        f"- Checkout dependencies with explicit GN bindings: **{report['bound_checkout_dependency_count']}**",
+        f"- Checkout dependencies without explicit GN bindings: **{report['unbound_checkout_dependency_count']}**", "",
         "## Node counts", "",
         "| Node kind | Count |", "|---|---:|",
     ]
     lines += [f"| {key} | {value} |" for key, value in report["node_counts_by_kind"].items()]
     lines += ["", "## Edge counts", "", "| Edge kind | Count |", "|---|---:|"]
     lines += [f"| {key} | {value} |" for key, value in report["edge_counts_by_kind"].items()]
+    lines += ["", "## Checkout dependencies without explicit bindings", ""]
+    if report["unbound_checkout_dependencies"]:
+        lines += [f"- `{item}`" for item in report["unbound_checkout_dependencies"]]
+    else:
+        lines.append("Every observed checkout dependency has an explicit binding in the supplied register.")
     lines += ["", "## Review requirements", "",
               "- Add GN-to-checkout consumption relationships only with source evidence in a bindings JSON file.",
               "- Resolve unmatched checkout dependencies through DEPS, GN, CIPD, vendored-source, and generator investigations.",
@@ -296,6 +315,8 @@ def self_test() -> None:
         assert report["edge_counts_by_kind"]["gn-dependency"] == 1
         assert report["edge_counts_by_kind"]["consumes-checkout-dependency"] == 1
         assert report["edge_counts_by_kind"]["generator-output"] == 1
+        assert report["bound_checkout_dependency_count"] == 1
+        assert report["unbound_checkout_dependency_count"] == 0
         assert (root / "report" / "dependency_graph.md").is_file()
     print("dependency graph self-test: PASS")
 

@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest confirmed tooling validation: [Run #106](https://github.com/IamFILINT/Rustium/actions/runs/53132083675) completed successfully. Python compilation and all eleven self-tests passed, including dependency resolution and its cross-configuration root-presence checks. The full-audit workflow was subsequently expanded in commits `cebcbf1` and `a180bb9`; that workflow update has not yet been executed on the required self-hosted runner.
+Latest confirmed tooling validation: [Run #111](https://github.com/IamFILINT/Rustium/actions/runs/53132955471) completed successfully on the current main commit. Python compilation and all twelve self-tests passed, including dependency resolution and its cross-configuration root-presence checks. The preceding [Run #110](https://github.com/IamFILINT/Rustium/actions/runs/53132938310) also passed. The full-audit workflow was subsequently expanded in commits `cebcbf1` and `a180bb9`; that workflow update has not yet been executed on the required self-hosted runner.
 
 ## Repository bootstrap
 

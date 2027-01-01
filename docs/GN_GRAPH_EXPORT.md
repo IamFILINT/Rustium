@@ -28,6 +28,7 @@ The exporter runs GN's evaluated target description for the //... label pattern 
 
 - gn_target_graph.json — JSON returned by GN for the full target pattern.
 - gn_targets.txt — target labels returned by gn ls.
+- gn_generation_targets.json — action-like targets with available scripts, inputs, outputs, arguments, and dependency fields; this is the first generator-provenance layer.
 - gn_args.txt — arguments reported by gn args.
 - gn_export_metadata.json — commands, timestamp, output directory, count, and limitations.
 
@@ -42,7 +43,7 @@ Keep each platform/configuration export in its own directory. Record the Chromiu
 - GN graph dependencies are not the same as gclient DEPS dependencies.
 - A target appearing in the graph does not prove that it builds or passes tests.
 - GN's JSON schema can vary by GN version; the raw object is preserved rather than normalized into a speculative schema.
-- This is a graph export, not yet a semantic Rust migration analysis.
+- Action-like target extraction is only a first generator-provenance layer. It does not prove every generated file's origin, trace imported generator modules, or resolve outputs omitted from GN metadata. This is a graph export, not yet a semantic Rust migration analysis.
 
 ## Reference
 

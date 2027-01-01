@@ -23,6 +23,7 @@ Latest confirmed CI tooling validation: [Run #118](https://github.com/IamFILINT/
 - [x] Documentation and fixture self-tests added for the tooling above
 - [x] Full-audit workflow expanded to run the existing M0 passes against a pinned checkout and one evaluated Linux x64 GN configuration
 - [x] Generated-code provenance and output-ownership mapping added to `gn_graph.py` with fixture coverage
+- [x] Scoped repository-relative directory/file scanning added to `inventory.py`, `license_provenance.py`, and `checkout_inputs.py`
 
 ## M0 execution status
 

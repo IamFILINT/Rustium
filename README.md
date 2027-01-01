@@ -17,7 +17,7 @@ It is not a Rust wrapper around Chromium, a C++ port with Rust bindings, or a co
 
 ## Current status
 
-**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, cross-configuration platform comparison, and test-infrastructure candidate inventory.
+**M0 — source and dependency inventory tooling.** The project now has first-pass filesystem inventory, evaluated GN graph export, gclient-based dependency revision export, GN generator-action extraction, cross-configuration platform comparison, test-infrastructure candidate inventory, and license/provenance signal inventory.
 
 A complete Chromium checkout has not yet been scanned, and real per-platform GN/DEPS exports have not yet been produced. The tools are fixture-tested; they are not evidence that Chromium has been fully audited. No source migration is claimed.
 
@@ -30,27 +30,16 @@ A complete Chromium checkout has not yet been scanned, and real per-platform GN/
 - [Recursive DEPS audit](docs/DEPS_AUDIT.md)
 - [Platform matrix analyzer](docs/PLATFORM_MATRIX.md)
 - [Test infrastructure inventory](docs/TEST_INFRASTRUCTURE.md)
+- [License and provenance inventory](docs/LICENSE_PROVENANCE.md)
 - [Build and CI strategy](docs/BUILD_AND_CI.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Current status](docs/STATUS.md)
 
 ## Inventory and export tools
 
-Run the filesystem inventory against a completed Chromium checkout:
-
 ```bash
-python3 tools/inventory.py --root /path/to/chromium/src --out /path/to/ruthenium-audit
-```
-
-Export an evaluated GN graph from an already-generated output directory:
-
-```bash
+python3 tools/inventory.py --root /path/to/chromium/src --out /audit/filesystem
 python3 tools/gn_graph.py --out-dir /path/to/chromium/src/out/Default --output /audit/linux-x64
-```
-
-Export the effective gclient dependency revisions:
-
-```bash
 python3 tools/deps_audit.py --root /path/to/chromium-checkout --output /audit/linux-x64 --include-all-os
 ```
 
@@ -63,7 +52,7 @@ python3 tools/platform_matrix.py \
   --output /audit/platform-matrix
 ```
 
-Inventory test paths, harness candidates, test-data paths, and GN test targets:
+Inventory test infrastructure:
 
 ```bash
 python3 tools/test_infrastructure.py \
@@ -72,7 +61,15 @@ python3 tools/test_infrastructure.py \
   --output /audit/test-infrastructure
 ```
 
-Each tool has a fixture-based self-test using `--self-test`. See its documentation for input formats, limitations, and interpretation rules. Run GN and DEPS exports for each configuration before comparing them; do not label a matrix complete unless the intended configuration coverage has actually been exported.
+Inventory license and provenance signals:
+
+```bash
+python3 tools/license_provenance.py \
+  --root /path/to/chromium/src \
+  --output /audit/license-provenance
+```
+
+Each tool has a fixture-based self-test using `--self-test`. These tools produce evidence and candidate lists, not claims of complete coverage, successful builds, or legal approval.
 
 ## CI
 

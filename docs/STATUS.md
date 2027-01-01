@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest completed validation before the current dependency-coverage change: [Run #63](https://github.com/IamFILINT/Ruthenium/actions/runs/53130543945) completed successfully. Python compilation and all eight then-existing audit-tool self-tests passed. The new dependency evidence coverage tool and its workflow integration were committed afterward; their CI result is pending.
+Latest tooling validation: [Run #67](https://github.com/IamFILINT/Ruthenium/actions/runs/53130716552) completed successfully. Python compilation and all nine audit-tool self-tests passed, including the new dependency evidence coverage auditor.
 
 ## Repository bootstrap
 
@@ -34,7 +34,7 @@ Latest completed validation before the current dependency-coverage change: [Run 
 | License and provenance | Signal scanner implemented, fixture CI passed | SPDX text, license candidates, manifest hashes; no legal review or approval |
 | Native dependency dispositions | Register validator implemented; real decisions pending | No Chromium dependency has been dispositioned yet |
 | Unified dependency graph | Exporter implemented, fixture CI passed | Real GN/gclient exports pending; GN-to-checkout bindings require explicit evidence |
-| Dependency evidence coverage | Tool implemented, new CI pending | Six evidence dimensions; real dependency register and graph required |
+| Dependency evidence coverage | Tool implemented, fixture CI passed | Six evidence dimensions; real dependency register and graph required |
 
 ## Test infrastructure inventory
 

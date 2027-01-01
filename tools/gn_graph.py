@@ -72,7 +72,7 @@ def self_test() -> None:
             "import json, sys\n"
             "a=sys.argv[1:]\n"
             "if a[0]=='desc': print(json.dumps({'//:demo(//toolchain:default)': {'type':'group','deps':[]}}))\n"
-            "elif a[0]=='ls': print('//:demo\\n//base:unit_tests')\n"
+            "elif a[0]=='ls': print('//:demo\n//base:unit_tests')\n"
             "elif a[0]=='args': print('target_os = \\"linux\\"')\n"
             "else: raise SystemExit(2)\n", encoding="utf-8")
         shim = root / "gn"

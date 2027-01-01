@@ -1,12 +1,12 @@
-# Ruthenium Status
+# Rustium Status
 
 Last updated: 2027-01-01
 
-Latest tooling validation: [Run #74](https://github.com/IamFILINT/Ruthenium/actions/runs/53130945987) completed successfully. Python compilation and all ten audit-tool self-tests passed, including the non-Git checkout input inventory.
+Latest tooling validation: [Run #74](https://github.com/IamFILINT/Rustium/actions/runs/53130945987) completed successfully. Python compilation and all ten audit-tool self-tests passed, including the non-Git checkout input inventory.
 
 ## Repository bootstrap
 
-- [x] Repository created: `IamFILINT/Ruthenium`
+- [x] Repository created: `IamFILINT/Rustium`
 - [x] Project charter, architecture direction, and roadmap documented
 - [x] First-pass filesystem inventory scanner added
 - [x] GN evaluated target graph exporter and generator-action extraction added
@@ -22,6 +22,9 @@ Latest tooling validation: [Run #74](https://github.com/IamFILINT/Ruthenium/acti
 - [x] Manual self-hosted full-checkout audit workflow added
 
 ## M0 execution status
+
+- [x] M0 evidence correlation candidate generator added and included in hosted CI; it correlates exported revisions, third-party/license/manifest path candidates, hook/CIPD signals, and literal GN path-overlap candidates without asserting unverified relationships.
+
 
 | Audit area | Status | Notes |
 |---|---|---|

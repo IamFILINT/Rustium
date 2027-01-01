@@ -36,8 +36,15 @@ jobs:
           cd src
           git fetch origin "${{ inputs.chromium_revision }}"
           git checkout --detach FETCH_HEAD
-          gclient sync -D --nohooks
-          git rev-parse HEAD | tee "$GITHUB_WORKSPACE/chromium-revision.txt"
+          CHROMIUM_SHA="$(git rev-parse HEAD)"
+          # Keep gclient from silently moving src away from the requested audit revision.
+          gclient sync -D --nohooks --revision "src@$CHROMIUM_SHA"
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          if [[ "$ACTUAL_SHA" != "$CHROMIUM_SHA" ]]; then
+            echo "Chromium revision changed during gclient sync: expected $CHROMIUM_SHA, got $ACTUAL_SHA" >&2
+            exit 1
+          fi
+          printf '%s\n' "$ACTUAL_SHA" | tee "$GITHUB_WORKSPACE/chromium-revision.txt"
           git status --short
           gclient revinfo -a > "$GITHUB_WORKSPACE/gclient-revinfo.txt"
 

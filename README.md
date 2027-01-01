@@ -1,8 +1,8 @@
-# Ruthenium
+# Rustium
 
 **A fully Rust-native reimplementation of the Chromium browser architecture.**
 
-Ruthenium is an independent browser-engineering project investigating a complete Rust-native reconstruction of Chromium's browser architecture and web-platform capabilities.
+Rustium is an independent browser-engineering project investigating a complete Rust-native reconstruction of Chromium's browser architecture and web-platform capabilities.
 
 It is not a Rust wrapper around Chromium, a C++ port with Rust bindings, or a compatibility layer around the existing native implementation.
 
@@ -34,6 +34,7 @@ A complete Chromium checkout has not yet been scanned, and real per-platform GN/
 - [Native dependency disposition](docs/NATIVE_DEPENDENCY_DISPOSITION.md)
 - [Unified dependency graph](docs/UNIFIED_DEPENDENCY_GRAPH.md)
 - [Non-Git checkout input inventory](docs/CHECKOUT_INPUTS.md)
+- [M0 evidence correlation](docs/EVIDENCE_CORRELATION.md)
 - [Build and CI strategy](docs/BUILD_AND_CI.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Current status](docs/STATUS.md)
@@ -106,4 +107,4 @@ The full checkout is intentionally not run on a standard hosted runner: Chromium
 
 ## Naming
 
-Ruthenium is named after ruthenium (Ru), chemical element 44.
+Rustium is named after ruthenium (Ru), chemical element 44.

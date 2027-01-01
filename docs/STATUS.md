@@ -2,9 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest confirmed CI tooling validation: [Run #114](https://github.com/IamFILINT/Rustium/actions/runs/53133780045) completed successfully. Python compilation and all twelve self-tests passed, including dependency resolution and its cross-configuration root-presence checks.
-
-Local validation (2027-01-01): the generated-code provenance extension to `tools/gn_graph.py` passed `python3 -m py_compile tools/*.py` and all twelve `--self-test` runs. This validates fixtures only; real Chromium exports remain pending. The full-audit workflow now pins the requested Chromium SHA across `gclient sync`, verifies that the checked-out SHA did not change, and accepts only an exact 40-character commit SHA (rather than interpolating an unrestricted ref into the shell). The full-audit workflow itself has not yet run on the required self-hosted runner.
+Latest confirmed CI tooling validation: [Run #118](https://github.com/IamFILINT/Rustium/actions/runs/53135567461) completed successfully. Python compilation and all twelve self-tests passed, including the generated-code provenance/output-ownership fixtures added to `tools/gn_graph.py`. The full-audit workflow now also passes `--source-root` to capture script hashes and static import candidates. The full-audit workflow itself has not yet run on the required self-hosted runner. The full-audit workflow now pins the requested Chromium SHA across `gclient sync`, verifies that the checked-out SHA did not change, and accepts only an exact 40-character commit SHA (rather than interpolating an unrestricted ref into the shell). The full-audit workflow itself has not yet run on the required self-hosted runner.
 
 ## Repository bootstrap
 

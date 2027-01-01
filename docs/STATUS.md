@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-Latest tooling validation: [Run #67](https://github.com/IamFILINT/Ruthenium/actions/runs/53130716552) completed successfully. Python compilation and all nine audit-tool self-tests passed, including the new dependency evidence coverage auditor.
+Latest tooling validation: [Run #74](https://github.com/IamFILINT/Ruthenium/actions/runs/53130945987) completed successfully. Python compilation and all ten audit-tool self-tests passed, including the non-Git checkout input inventory.
 
 ## Repository bootstrap
 

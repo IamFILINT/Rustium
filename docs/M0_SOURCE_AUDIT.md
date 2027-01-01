@@ -33,9 +33,10 @@ The inventory tool currently emits:
 - `license_candidates.json`
 - `audit_summary.md`
 
-The repository now includes two additional evidence-producing tools:
+The repository now includes additional evidence-producing tools:
 - `tools/gn_graph.py`: exports GN's evaluated target description from an already-generated output directory;
 - `tools/deps_audit.py`: delegates effective dependency resolution and revision capture to `gclient revinfo`, while hashing the DEPS configuration files.
+- `tools/checkout_inputs.py`: inventories hook/CIPD/submodule signals and third-party metadata candidates without executing hooks or evaluating DEPS.
 
 These tools are not yet evidence of a completed Chromium audit; they must be run against the pinned, complete checkout for each required platform configuration.
 

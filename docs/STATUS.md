@@ -16,6 +16,7 @@ Latest tooling validation: [Run #67](https://github.com/IamFILINT/Ruthenium/acti
 - [x] License/provenance signal inventory tool added
 - [x] Unified GN/gclient dependency graph exporter added
 - [x] Dependency evidence coverage auditor added
+- [x] Non-Git checkout input inventory added for hook/CIPD/submodule and third-party metadata signals
 - [x] Documentation for inventory, GN, DEPS, platform matrix, tests, license/provenance, disposition, dependency graph, and evidence coverage added
 - [x] Hosted-runner validation workflow extended to cover the evidence coverage tool
 - [x] Manual self-hosted full-checkout audit workflow added
@@ -45,6 +46,10 @@ Latest tooling validation: [Run #67](https://github.com/IamFILINT/Ruthenium/acti
 `tools/license_provenance.py` records candidate license/notice files, dependency manifest candidates, SHA-256 hashes, SPDX-License-Identifier text, basic copyright-notice signals, and URLs in candidate license files.
 
 This is evidence collection only. SPDX text is not validated, license compatibility is not decided, hashes do not establish origin, and no legal conclusion is inferred. Vendored sources, generated files, CIPD packages, and transitive dependencies still require separate provenance tracing.
+
+## Non-Git checkout inputs
+
+`tools/checkout_inputs.py` records DEPS/.gclient/.gitmodules hashes, hook and CIPD text signals, CIPD manifest candidates, Git submodule declarations, and first-level third-party metadata signals. It does not execute hooks or evaluate DEPS. See [CHECKOUT_INPUTS.md](CHECKOUT_INPUTS.md).
 
 ## Dependency evidence coverage
 

@@ -42,6 +42,9 @@ def resolve(graph: dict[str, Any], selected_roots: list[str] | None = None) -> d
     unknown_roots = sorted(set(roots) - set(nodes))
     if unknown_roots:
         raise ValueError("Unknown root target IDs: " + ", ".join(unknown_roots))
+    invalid_roots = sorted(root for root in roots if nodes[root].get("kind") != "gn-target")
+    if invalid_roots:
+        raise ValueError("Root IDs must identify GN targets: " + ", ".join(invalid_roots))
 
     results = []
     dependency_consumers: dict[str, set[str]] = defaultdict(set)
@@ -61,7 +64,10 @@ def resolve(graph: dict[str, Any], selected_roots: list[str] | None = None) -> d
                 dependency_configurations[target].add(config)
 
         for root in roots:
-            if nodes[root].get("kind") != "gn-target":
+            observed = nodes[root].get("observed", {})
+            observed_configs = observed.get("configurations") if isinstance(observed, dict) else None
+            # Older/minimal fixture graphs may omit observations; real exports include them.
+            if isinstance(observed_configs, list) and config not in observed_configs:
                 continue
             queue = deque([(root, [root])])
             visited = {root}
@@ -139,6 +145,28 @@ def self_test() -> None:
     assert report["root_resolutions"][0]["checkout_dependencies"][0]["evidence_path"] == [
         "gn://:browser", "gn://:content", "gn://:net", "checkout:src/third_party/tls"]
     assert report["unresolved_checkout_dependencies"] == ["checkout:src/third_party/zlib"]
+
+    # A GN target observed only on Linux must not be reported as a macOS root.
+    multi = {
+        "configurations": ["linux", "mac"],
+        "nodes": [
+            {"id": "gn://:linux-only", "kind": "gn-target",
+             "observed": {"configurations": ["linux"]}},
+            {"id": "checkout:src/third_party/tls", "kind": "checkout-dependency"},
+        ],
+        "edges": [
+            {"source": "gn://:linux-only", "target": "checkout:src/third_party/tls",
+             "kind": "consumes-checkout-dependency", "configurations": ["linux"]},
+        ],
+    }
+    multi_report = resolve(multi, ["gn://:linux-only"])
+    assert [row["configuration"] for row in multi_report["root_resolutions"]] == ["linux"]
+    try:
+        resolve(multi, ["checkout:src/third_party/tls"])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("checkout dependencies cannot be selected as GN roots")
     print("dependency resolution self-test: PASS")
 
 
